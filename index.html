@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>夜市娃娃小岛 · 预览 v2</title>
+  <title>夜市娃娃小岛 · 摆摊记账</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#12b3a6">
+  <meta name="theme-color" content="#f2f3f7">
   <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -165,7 +165,14 @@
   .rank-no{width:20px;flex:0 0 20px;text-align:center;font-weight:900;font-size:13px;color:var(--sec)}
   .tbl{width:100%;border-collapse:collapse;font-size:12px}
   .tbl th,.tbl td{text-align:left;padding:8px 6px;border-bottom:1.5px solid var(--line)}
-  .tbl th{font-weight:800;background:var(--primary);color:#fff}
+  .tbl th{font-weight:700;background:#f6f7f9;color:var(--sec);font-size:11px;letter-spacing:.04em;
+    border-bottom:1px solid var(--bento-border);white-space:nowrap}
+  .tbl td{border-bottom:1px solid var(--bento-border)}
+  /* 流水类型标签：中性三色，不用高饱和块；卖出是常态，用灰；进货/调整才上色 */
+  .tt{border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:700;letter-spacing:.02em;display:inline-block}
+  .tt-sale{background:#f2f3f7;color:#5b6270}
+  .tt-in{background:#eaf4e6;color:#427a2e}
+  .tt-adj{background:#e8f4f3;color:#0d7a72}
   .tbl tr.gone td{color:var(--sec)}
   @media(min-width:480px){ .tbl th:first-child,.tbl td:first-child{border-radius:0} }
   .sale-del{display:inline-block;color:#e35d6a;font-weight:800;font-size:12px;padding:3px 8px;border-radius:8px;background:rgba(227,93,106,0.1);cursor:pointer;white-space:nowrap}
@@ -188,22 +195,262 @@
   .alertbar .dismiss{display:inline-block;margin-top:6px;background:#fff;border:1.5px solid currentColor;border-radius:50px;padding:4px 12px;font-size:12px;font-weight:800;color:inherit;cursor:pointer}
   .badge-bad{background:var(--error);color:#fff;border-radius:50px;padding:2px 9px;font-size:10px;font-weight:800;display:inline-block}
   .stk-bad{color:var(--error)}
+  /* ---------- 快卖首页 ---------- */
+  .qp-search{position:relative;margin-bottom:8px}
+  .qp-ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.55}
+  .qp-input{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:50px;padding:11px 16px 11px 36px;font-size:14px;font-weight:700;color:var(--ink);font-family:inherit;outline:none}
+  .qp-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+  .qp-input::placeholder{color:var(--sec);font-weight:600}
+  .qp-input::-webkit-search-cancel-button{-webkit-appearance:none}
+  .qp-meta{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800;color:var(--sec);margin:0 2px 0}
+  .qp-today{color:var(--primary-d)}
+  .qp .chipbar{padding:6px 0 8px}
+  .qp-grid .qi-ph{height:84px}
+  .quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .quick-item{position:relative;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;cursor:pointer;transition:transform .07s ease,border-color .07s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .quick-item:active{transform:scale(.94);border-color:var(--primary)}
+  .quick-item.out{opacity:.42}
+  .qi-ph{height:72px;background:var(--primary-soft);display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
+  .qi-ph img{width:100%;height:100%;object-fit:cover}
+  .qi-bd{padding:6px 7px 7px}
+  .qi-nm{font-size:11.5px;font-weight:800;line-height:1.25;height:29px;overflow:hidden}
+  .qi-ft{display:flex;justify-content:space-between;align-items:baseline;gap:4px;margin-top:3px}
+  .qi-price{font-size:12px;font-weight:900;color:var(--primary-d)}
+  .qi-stk{font-size:10px;font-weight:800;color:var(--sec);white-space:nowrap}
+  .qi-stk.low{color:#c92a2a}
+  .qi-pop{position:absolute;left:50%;top:28%;transform:translateX(-50%);background:var(--success);color:#fff;font-size:12px;font-weight:900;padding:2px 8px;border-radius:50px;pointer-events:none;animation:qpop .75s ease forwards}
+  @keyframes qpop{0%{opacity:0;transform:translateX(-50%) scale(.6)}20%{opacity:1;transform:translateX(-50%) scale(1.12)}100%{opacity:0;transform:translateX(-50%) translateY(-22px) scale(1)}}
+  .quick-bar{display:flex;align-items:center;gap:6px;min-height:40px;background:#fff;border:1.5px dashed var(--line);border-radius:12px;padding:6px 10px;margin:0 0 10px;flex-wrap:wrap}
+  .quick-bar.has{border-style:solid;border-color:var(--primary);background:var(--primary-soft)}
+  .qb-sum{flex:1;min-width:104px;font-size:12.5px;font-weight:800}
+  .qb-btn{border:1.5px solid var(--sec);background:#fff;color:var(--ink);border-radius:50px;padding:6px 10px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+  .qb-btn:active{background:var(--primary-soft)}
+  .qb-done{border-color:var(--primary);color:var(--primary-d);background:#fff}
+
+  /* ---------- 2026-11 四页重构 ---------- */
+  /* 标题区只留标题：副标题属于"解释文字"，全部去掉，顶栏相应收窄 */
+  .navbar .s{display:none}
+  .navbar{padding:12px 18px 13px}
+  .navbar .t{font-size:19px}
+  .v3-sum{display:flex;background:var(--content);border:1.5px solid var(--line);border-radius:16px;padding:11px 2px;margin-bottom:8px;box-shadow:0 2px 8px rgba(74,65,54,.05)}
+  .v3-sum .c{flex:1;text-align:center;position:relative;min-width:0}
+  .v3-sum .c+.c:before{content:'';position:absolute;left:0;top:12%;height:76%;width:1px;background:var(--line)}
+  .v3-sum .n{font-size:17px;font-weight:900;line-height:1.15;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v3-sum .l{font-size:10px;font-weight:700;color:var(--sec);margin-top:3px;white-space:nowrap}
+  .v3-line{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;color:var(--sec);margin:0 3px 4px;gap:8px}
+  .v3-line b{color:var(--ink)}
+  .v3-line .a{color:var(--primary-d);font-weight:800;cursor:pointer;white-space:nowrap}
+  .v3-sec{display:flex;align-items:baseline;justify-content:space-between;margin:15px 2px 8px}
+  .v3-sec .t{font-size:14.5px;font-weight:800;cursor:pointer}
+  .v3-sec .t b{color:var(--primary-d)}
+  .v3-sec .a{font-size:12px;font-weight:800;color:var(--primary-d);cursor:pointer;white-space:nowrap}
+  .v3-row{display:flex;align-items:center;gap:9px;background:var(--content);border:1.5px solid var(--line);border-radius:13px;padding:8px 9px;margin-bottom:7px}
+  .v3-row.tap{cursor:pointer}
+  .v3-row.tap:active{background:var(--primary-soft)}
+  .v3-th{width:42px;height:42px;flex:0 0 42px;border-radius:10px;overflow:hidden;background:var(--primary-soft);display:flex;align-items:center;justify-content:center;font-size:19px}
+  .v3-th img{width:100%;height:100%;object-fit:cover;display:block}
+  .v3-bd{flex:1;min-width:0}
+  .v3-t{font-size:13px;font-weight:800;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v3-s{font-size:11px;font-weight:600;color:var(--sec);line-height:1.45;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v3-v{flex:0 0 auto;text-align:right;min-width:34px}
+  .v3-vn{font-size:15px;font-weight:900;line-height:1.15}
+  .v3-vn.warn{color:#c9821b}
+  .v3-vn.bad{color:var(--error)}
+  .v3-vl{font-size:9.5px;font-weight:700;color:var(--sec);margin-top:1px;white-space:nowrap}
+  .v3-mini{flex:0 0 auto;border:none;border-radius:50px;padding:7px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;background:var(--primary-soft);color:var(--primary-d);white-space:nowrap;min-width:38px;text-align:center}
+  .v3-mini.g{background:var(--success);color:#fff}
+  .v3-mini.o{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+  .v3-mini:active{transform:scale(.94)}
+  .v3-more{text-align:center;font-size:12px;font-weight:800;color:var(--primary-d);padding:4px 0 2px;cursor:pointer}
+  .v3-hero{background:linear-gradient(135deg,var(--primary) 0%,var(--primary-d) 100%);color:#fff;border-radius:16px;padding:13px 14px;margin-bottom:10px;box-shadow:0 3px 10px rgba(13,147,138,.22)}
+  .v3-hero .h1{font-size:14.5px;font-weight:800;line-height:1.4}
+  .v3-hero .h1 b{font-size:20px;font-weight:900}
+  .v3-hero .h2{font-size:11.5px;font-weight:700;opacity:.92;margin-top:4px;line-height:1.5}
+  .v3-srow{display:flex;gap:8px;align-items:center;margin-bottom:2px}
+  .v3-add{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:none;background:var(--primary);color:#fff;font-size:21px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(13,147,138,.3)}
+  .v3-add:active{transform:scale(.94)}
+  .v3-cnt{font-size:11.5px;font-weight:700;color:var(--sec);margin:2px 3px 8px}
+  .v3-spark{display:flex;align-items:flex-end;gap:3px;height:78px;padding-top:15px;border-bottom:1.5px solid #e9dfcd}
+  .v3-sp{flex:1;height:100%;display:flex;align-items:flex-end;cursor:pointer;position:relative}
+  .v3-sp i{display:block;width:100%;background:#e8e1d5;border-radius:3px 3px 0 0}
+  .v3-sp.has i{background:var(--teal)}
+  .v3-sp.best i{background:var(--primary-d)}
+  .v3-sp u{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:9px;font-weight:900;color:var(--primary-d);text-decoration:none;white-space:nowrap}
+  .v3-sp-x{display:flex;gap:3px;margin-top:3px}
+  .v3-sp-x span{flex:1;text-align:center;font-size:9px;font-weight:700;color:var(--sec);white-space:nowrap;overflow:hidden}
+  .v3-open{background:#fff;border:1.5px solid var(--primary);border-radius:13px;margin:-3px 0 7px;padding:9px 10px}
+  .v3-open-s{font-size:11px;font-weight:600;color:var(--sec);line-height:1.5;margin-bottom:8px}
+  .v3-open-b{display:flex;gap:7px}
+  .v3-open-b .v3-mini{flex:1;padding:8px 0;text-align:center;font-size:12px}
+  .v3-sorts{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:0 0 6px;scrollbar-width:none;-ms-overflow-style:none}
+  .v3-sorts::-webkit-scrollbar{display:none}
+  .v3-sorts .lb{font-size:11px;font-weight:800;color:var(--sec);flex:0 0 auto;padding-right:1px}
+  .chip-s{border:none;background:#f2ede3;color:#8a7c66;border-radius:50px;padding:5px 11px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+  .chip-s.on{background:var(--primary);color:#fff;box-shadow:0 2px 5px rgba(13,147,138,.25)}
+  .v3-spark-empty{height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--sec)}
+  .v3-spark-empty .s{font-size:11px;font-weight:700;opacity:.85}
+
+  /* ---------- Bento 令牌 ---------- */
+  :root{
+    --bg:#f2f3f7; --content:#fff; --ink:#0f1115; --sec:#8b93a1;
+    --line:#f1f3f7; --primary:#35c6b4; --primary-d:#0f8f80; --primary-soft:#e8f7f5;
+    --error:#e5484d; --warning:#c98a00; --success:#35c6b4; --orange:#c98a00;
+    --bento-hero:#111318; --bento-hero-sub:#8a93a3; --bento-border:#eceef3;
+    --bento-out:#e5484d; --bento-low:#c98a00; --bento-slow:#7c5cf0;
+    --bento-grad:linear-gradient(180deg,#6ee7d7,#35c6b4);
+    --bento-sh:0 2px 10px rgba(20,25,40,.06);
+  }
+  body{background:#e9ebf1;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink)}
+  .phone{background:var(--bg);box-shadow:0 0 40px rgba(17,19,24,.12)}
+  .scroll{padding:6px 16px 108px}
+  /* 数字统一等宽，扫读时不跳动 */
+  .v3-sum .n,.v3-vn,.rank-row .v,.b-amt,.b-t-n,.b-li-v,.qi-price,.qi-stk{font-variant-numeric:tabular-nums}
+
+  /* ---------- 顶部栏：白底无彩块，左日期+标题，右圆形设置 ---------- */
+  .navbar{background:transparent;color:var(--ink);box-shadow:none;border-radius:0;padding:14px 16px 8px;align-items:flex-end}
+  .navbar .t{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+  .nb-date{font-size:11px;font-weight:700;color:var(--sec);letter-spacing:.06em;margin-bottom:3px}
+  .nb-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--bento-border);background:#fff;color:var(--sec);
+    font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:var(--bento-sh);cursor:pointer;padding:0}
+  .nb-btn:active{transform:scale(.94)}
+
+  /* ---------- 主卡（全页唯一黑块） ---------- */
+  .b-hero{position:relative;background:var(--bento-hero);border-radius:22px;padding:16px 18px 14px;overflow:hidden;margin-bottom:10px}
+  .b-hero-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+  .b-lab{font-size:11px;font-weight:700;color:var(--bento-hero-sub);letter-spacing:.06em}
+  .b-delta{font-size:10px;font-weight:800;color:#6ee7d7;background:rgba(110,231,215,.13);border:1px solid rgba(110,231,215,.28);border-radius:50px;padding:3px 8px}
+  .b-delta.down{color:#ff9f9f;background:rgba(229,72,77,.16);border-color:rgba(229,72,77,.3)}
+  .b-amt{font-size:42px;font-weight:800;letter-spacing:-.045em;color:#fff;line-height:1.05}
+  .b-amt i{font-size:19px;font-weight:700;font-style:normal;color:var(--bento-hero-sub);margin-right:2px;letter-spacing:0}
+  .b-sub{font-size:11.5px;font-weight:600;color:var(--bento-hero-sub);margin-top:5px}
+  .b-week{display:flex;align-items:flex-end;gap:5px;height:44px;margin-top:13px}
+  .b-week i{flex:1;background:rgba(255,255,255,.16);border-radius:3px;min-height:3px;display:block}
+  .b-week i.today{background:var(--bento-grad)}
+
+  /* ---------- 拼图块：2 列不等大 ---------- */
+  .b-grid{display:grid;grid-template-columns:1.28fr 1fr;gap:9px;margin-bottom:10px}
+  .b-tile{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:var(--bento-sh);position:relative;min-height:74px}
+  .b-tile.big{grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between;min-height:157px}
+  .b-tile.wide{grid-column:span 2;display:flex;align-items:center;justify-content:space-between;min-height:66px}
+  .b-t-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+  .b-t-top span:first-child{font-size:11px;font-weight:700;color:var(--sec);letter-spacing:.02em}
+  .b-em{font-size:13px;opacity:.75;line-height:1}
+  .b-tile.wide .b-t-top{flex-direction:row;align-items:center;gap:8px}
+  .b-t-n{font-size:25px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+  .b-tile.big .b-t-n{font-size:32px}
+  .b-tile.wide .b-t-n{font-size:22px}
+  .b-t-u{font-size:10px;font-weight:700;color:var(--sec);margin-top:2px}
+
+  /* ---------- 宽卡：标题 + 右侧数据 ---------- */
+  .b-card{background:#fff;border-radius:18px;padding:13px 14px;box-shadow:var(--bento-sh);margin-bottom:10px}
+  .b-card-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .b-card-h span:first-child{font-size:13px;font-weight:800}
+  .b-card-x{font-size:11px;font-weight:700;color:var(--sec);white-space:nowrap}
+  .b-card-x.a{color:var(--primary-d);cursor:pointer}
+  .b-chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+  .b-chips::-webkit-scrollbar{display:none}
+  .b-chip{flex:0 0 auto;background:#fff;border:1px solid var(--bento-border);border-radius:12px;padding:7px 10px;cursor:pointer;line-height:1.25}
+  .b-chip b{display:block;font-size:11.5px;font-weight:700;color:var(--ink);max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .b-chip em{display:block;font-style:normal;font-size:12.5px;font-weight:800;color:var(--bento-out);margin-top:1px}
+  .b-list .b-li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .b-list .b-li:last-child{border-bottom:none;padding-bottom:1px}
+  .b-li-n{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .b-li-v{font-size:11.5px;font-weight:700;color:var(--sec);white-space:nowrap}
+  .b-li-v em{font-style:normal;color:var(--bento-slow)}
+
+  /* ---------- 通用组件对齐 Bento ---------- */
+  .card{background:#fff;border:1px solid var(--bento-border);border-radius:18px;box-shadow:var(--bento-sh)}
+  .v3-row{background:#fff;border:1px solid var(--bento-border);border-radius:14px;box-shadow:0 1px 6px rgba(20,25,40,.04)}
+  .v3-row.tap:active{background:#f7f8fa}
+  .v3-sum{background:#fff;border:1px solid var(--bento-border);border-radius:18px;box-shadow:var(--bento-sh)}
+  .v3-sum .l{color:var(--sec)}
+  .v3-th{border-radius:10px;background:#f4f5f8}
+  .v3-t{font-size:12.5px;font-weight:800}
+  .v3-s{font-size:11px;font-weight:600;color:var(--sec)}
+  .v3-vl{color:var(--sec)}
+  .v3-sec .t{font-size:13px}
+  .v3-hero{border-radius:18px;background:var(--bento-hero)!important;box-shadow:none!important}
+  .v3-hero .h1{font-size:15px;font-weight:800;color:#fff}
+  .v3-hero .h2{font-size:12px;font-weight:700;color:var(--bento-hero-sub);margin-top:6px;opacity:1}
+  .v3-hero .h2 b{color:#fff}
+  .chip{border:1px solid var(--bento-border);background:#fff;border-radius:12px;font-weight:700;color:var(--ink);padding:6px 11px}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .chip-s{border:1px solid var(--bento-border);background:#fff;border-radius:12px;color:var(--sec)}
+  .chip-s.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .seg,.v3-sorts .lb{color:var(--sec)}
+  .tag{border-radius:6px}
+  .tag.t-out{background:#fdecec;color:var(--bento-out)}
+  .tag.t-low{background:#fdf3e3;color:var(--bento-low)}
+  .tag.t-slow{background:#f1edfe;color:var(--bento-slow)}
+  .tag.t-ok{background:#e8f7f5;color:#0f8f80}
+  .tag.t-cat{background:#f1f3f7;color:var(--sec)}
+  .v3-mini{border-radius:10px;font-weight:800;background:#f2f3f7;color:var(--ink)}
+  .v3-mini.g{background:var(--ink);color:#fff}
+  .v3-mini.o{background:#fff;border:1px solid var(--bento-border);color:var(--ink)}
+  .btn{border-radius:14px;box-shadow:none;border:1px solid var(--bento-border);font-weight:800}
+  .tabbar{background:rgba(255,255,255,.96);border-top:1px solid var(--bento-border);padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+  .tab{font-size:10.5px;font-weight:700;color:var(--sec);border-radius:12px}
+  .tab.on{color:var(--ink);font-weight:800}
+  .tab.on .em{filter:none}
+  /* 56px 纯黑圆形 ＋（只在看板页出现，列表末留白 96px 保证不压内容） */
+  .fab{width:56px;height:56px;border-radius:50%;right:18px;bottom:76px;background:var(--bento-hero);color:#fff;
+    font-size:22px;font-weight:400;padding:0;box-shadow:0 10px 24px rgba(17,19,24,.35);display:none;align-items:center;justify-content:center;line-height:1}
+  /* 页内圆形＋（加商品）也统一成黑色 */
+  .v3-add{background:var(--bento-hero);color:#fff;box-shadow:0 6px 16px rgba(17,19,24,.28)}
+  .bento-badge{display:none}
+  /* 弹层/遮罩跟着换色 */
+  .sheet{background:var(--bg);border-radius:22px 22px 0 0}
+  .mask{background:rgba(17,19,24,.45)}
+  .qp-input{border:1px solid var(--bento-border);border-radius:14px;background:#fff}
+  .quick-bar{background:#fff;border:1px dashed var(--bento-border);border-radius:14px}
+  .quick-item{border:1px solid var(--bento-border);border-radius:14px}
+  .v3-spark .v3-sp i{background:#e6edec}
+  .v3-spark .v3-sp.has i{background:#8ddbd0}
+  .v3-spark .v3-sp.best i{background:var(--bento-grad)}
+  .empty{color:var(--sec);font-weight:700}
+  /* 输入框与次级按钮：一律白底细边，去掉旧的米色/彩色胶囊 */
+  .input{background:#fff;border:1px solid var(--bento-border);border-radius:12px;font-weight:700;color:var(--ink);padding:11px 14px}
+  .input:focus{outline:none;border-color:var(--primary)}
+  .inline-btn{background:#fff;border:1px solid var(--bento-border);border-radius:10px;color:var(--ink);font-weight:700}
+  .sale-del{background:#fdecec;color:var(--bento-out);border-radius:8px}
+  .btn-primary{background:var(--bento-hero);color:#fff;border-color:var(--bento-hero)}
+  .btn-danger{background:var(--bento-out);color:#fff;box-shadow:none}
+  .btn-ghost{background:#fff;border:1px solid var(--bento-border)}
+  .btn-xs{border-radius:10px}
+  .tabbar{background:#fff}
+  .tab .ic{font-size:0;line-height:0;display:flex;align-items:center;justify-content:center;height:23px;margin-bottom:4px}
+  .tab .ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+  .tab.on .ic svg{stroke-width:2.15}
+  .v3-cnt{color:var(--sec)}
+  .v3-cnt b{color:var(--ink)}
+  .qp-ic{color:var(--sec)}
+
   .move-plus{color:var(--success);font-weight:800}
   .move-minus{color:var(--orange);font-weight:800}
+
+  /* 文字层不再用亮青色 —— 满屏青字会发亮，和黑白灰打架 */
+  .qi-price,.qp-today,.v3-sec .t b,.v3-sp u,.b-card-x.a,.v3-line .a,.v3-more,
+  .pick-sold,.pick-item .mt .r,.qb-done{color:var(--ink)}
+  .v3-sec .a{color:var(--sec)}
+  /* 流水变动：卖出不是坏事，减号用中性灰（原来的橙太吵）；进货用低饱和绿 */
+  .tbl .move-minus,.move-minus{color:#5b6270}
+  .tbl .move-plus,.move-plus{color:#427a2e}
+  .chk-warn{color:#9a6b00}
+  .inline-btn{background:#f2f3f7;color:#4a5160;border:1px solid #e6e8ee}
 </style>
 </head>
 <body>
 <div class="phone">
   <div class="navbar">
     <div>
+      <div class="nb-date" id="navDate"></div>
       <div class="t" id="navTitle">夜市娃娃小岛</div>
-      <div class="s" id="navSub">摆摊记账 · 补货提醒</div>
     </div>
-    <div class="badge" id="navBadge">预览 v2</div>
+    <button class="nb-btn" id="nbSet" title="设置" onclick="navSettings()">&#9881;</button>
   </div>
   <div id="alertBar" class="alertbar" style="display:none"></div>
   <div class="scroll" id="page"></div>
-  <button class="fab" id="fab" style="display:none" onclick="quickOpen()">⚡ 记一笔</button>
+  <button class="fab" id="fab" style="display:none" onclick="openPick('sale','')">＋</button>
   <div class="tabbar" id="tabbar"></div>
 </div>
 
@@ -329,10 +576,6 @@ function setStoreBad(msg){
 function renderAlertBar(){
   var el=document.getElementById('alertBar'); if(!el)return;
   var items=[];
-  if(!_store.ok){
-    items.push('🚨 <b>账目没有保存成功</b>　'+esc(_store.msg||'本地存储不可用')
-      +'<br>现在记的卖出/进货，刷新页面后会丢失。请先到「设置 → 数据备份」导出一次，再换一个正常浏览器窗口打开。');
-  }
   if(_conflict.pending){
     items.push('🔄 <b>另一个窗口/标签也改了数据</b>　已自动同步为最新，请确认库存数字后继续。'
       +'<br><span class="dismiss" onclick="dismissConflict()">知道了</span>');
@@ -396,6 +639,7 @@ function ensureDefaults(){
   if(DB.settings.slowMode==null) DB.settings.slowMode='idle';
   if(DB.settings.slowIdleDays==null) DB.settings.slowIdleDays=21;
   if(DB.settings.slowThreshold==null) DB.settings.slowThreshold=0.2;
+  if(DB.settings.slowMinTied==null) DB.settings.slowMinTied=30;
   if(!Array.isArray(DB.tx)) DB.tx=[];
   if(!Array.isArray(DB.products)) DB.products=[];
 }
@@ -404,9 +648,7 @@ function load(){
   try{ r=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
   if(r && r.products) DB=r;
   ensureDefaults();
-  if(!DB.seeded && !DB.products.length){
-    var s=seed(); DB.products=s.products; DB.tx=s.tx; DB.seeded=true;
-  }
+  DB.seeded=true;   // 上线版不种演示数据；用「导入备份」恢复
   migrateStockBase(DB);          // 老数据补齐「期初库存」，让库存恒等式当场成立
   if(!storageProbe()) setStoreBad('这个浏览器禁用了本地存储（可能是隐私/无痕模式）');
   else {
@@ -444,6 +686,7 @@ function save(){
     }catch(e){}
     return;
   }
+  if(_noImgSync){ _noImgSync=false; return; }
   var tasks=[];
   DB.products.forEach(function(p){
     if(p.image && /^data:/.test(p.image)) tasks.push(idbSet(p.id, p.image));
@@ -673,7 +916,8 @@ function analytics(p,db){
   if(p.stock<=0) need=Math.max(need,Number(p.safetyStock||0)>0?Number(p.safetyStock):1);
   const status=p.stock<=0?'out':(p.stock<p.safetyStock?'low':'ok');
   const st=slowStat(p,db);
-  return {totalSold,avgDaily,coverDays,need,status,slow:st.slow,never:st.never,idleDays:st.idleDays};
+  return {totalSold,avgDaily,coverDays,need,status,slow:st.slow,never:st.never,idleDays:st.idleDays,
+    eligible:st.eligible,light:st.light,dead:st.dead,tied:st.tied};
 }
 /* 「还能卖几天」怎么显示：缺货就是 0 天 —— 没货了却写「还能卖 ∞ 天」是自相矛盾的；
    有货但近期一件没卖，才是真的 ∞（照这个速度卖不完）。 */
@@ -691,34 +935,50 @@ function coverText(stock,coverDays){
 function slowStat(p,db){
   const s=db.settings||{}, now=Date.now();
   const ageDays=p.createdAt?(now-p.createdAt)/86400000:999;
-  const slowDays=s.slowDays!=null?s.slowDays:14;
-  let idleDays=null;                                  /* 距上次卖出天数；null = 从未卖出 */
+  const slowDays=s.slowDays!=null?s.slowDays:14;      /* 上架观察期：不满这个天数一律不参与判定 */
+  const lim=s.slowIdleDays!=null?s.slowIdleDays:21;   /* 多久没卖出算滞销 */
+  let idleDays=null, soldAll=0;                       /* idleDays：距上次卖出天数；null = 从未卖出 */
   for(let i=0;i<db.tx.length;i++){
     const t=db.tx[i];
     if(t.productId!==p.id||t.type!=='sale')continue;
-    const d=dayDiff(t.date);                          /* 按日历天算，避免时区把天数算多一天 */
+    soldAll+=Number(t.qty||0);
+    let d=dayDiff(t.date);                            /* 按日历天算，避免时区把天数算多一天 */
     if(d===null)continue;
-    if(d<0)d=0;                                       /* 万一流水日期异常跑到未来，按「今天」处理 */
+    if(d<0)d=0;                                       /* 流水日期跑到未来时按「今天」处理 */
     if(idleDays===null||d<idleDays)idleDays=d;
   }
   const never=(idleDays===null);
-  const eligible=(Number(p.stock||0)>0)&&ageDays>=slowDays;
-  let slow=false;
+  const stock=Number(p.stock||0);
+  const cost=Number(p.cost||0);
+  const tied=Math.round(stock*cost);                  /* 压在货上的本钱 */
+  const minTied=s.slowMinTied!=null?s.slowMinTied:30; /* 压货不到这个金额的不算滞销 */
+  /* 观察期：从未卖过的门槛取 max(观察期, 滞销天数) —— 刚上架 14 天一件没卖，可能只是没轮到，
+     用 21 天判死货更贴近摆摊实际；卖过的只要上架满观察期就参与。 */
+  const eligible=stock>0 && ageDays>=(never?Math.max(slowDays,lim):slowDays);
+  let slow=false, dead=false, light=false;
   if(eligible){
     if((s.slowMode||'idle')==='abs'){
-      const pd=s.periodDays||30, pm=pd*86400000;
+      const pd=s.periodDays||30;
       let sold=0;
       for(let i=0;i<db.tx.length;i++){
         const t=db.tx[i];
-        if(t.productId===p.id&&t.type==='sale'&&(now-new Date(t.date).getTime())<=pm)sold+=t.qty;
+        if(t.productId!==p.id||t.type!=='sale')continue;
+        const d=dayDiff(t.date);
+        if(d!==null&&d>=0&&d<pd)sold+=Number(t.qty||0);
       }
       slow=(sold/pd)<(s.slowThreshold!=null?s.slowThreshold:0.2);
     }else{
-      const lim=s.slowIdleDays!=null?s.slowIdleDays:21;
-      slow=never||(idleDays>lim);
+      if(never){
+        dead=true; slow=true;                          /* 一件没卖过就是选品问题，不看金额 */
+      }else if(idleDays>lim){
+        /* 压货金额分级：只压着几块钱的（通常就是最后一件尾巴），占一个「滞销」标签没有意义；
+           真正压了钱的（≥ slowMinTied）才报警。进价没填的不豁免，宁可多报。 */
+        light=(cost>0&&tied<minTied);
+        slow=!light;
+      }
     }
   }
-  return {slow:slow,never:never,idleDays:idleDays,eligible:eligible};
+  return {slow:slow,never:never,idleDays:idleDays,eligible:eligible,dead:dead,light:light,tied:tied,soldAll:soldAll};
 }
 /* 排序用：从未卖出的排最前（最该处理），其余按「多久没卖出」降序 */
 function idleSortKey(d){ return d==null?1e9:d; }
@@ -740,19 +1000,26 @@ function todaySales(db){const tod=todayISO();let qty=0,rev=0,cost=0;db.tx.forEac
 function monthSales(db){const m=todayISO().slice(0,7);let qty=0,rev=0,cost=0;db.tx.forEach(x=>{if(x.type==='sale'&&x.date.slice(0,7)===m){qty+=x.qty;const p=db.products.find(y=>y.id===x.productId);const amt=x.amount!=null?x.amount:(p?p.price*x.qty:0);rev+=amt;cost+=(p?p.cost*x.qty:0);}});return{qty,rev,cost,profit:rev-cost};}
 
 /* ============ 全局状态 ============ */
-let cur='board';
+let cur='quick';
 const TABS=[
-  {k:'board',ic:'📊',t:'看板'},{k:'products',ic:'🧸',t:'商品'},
-  {k:'performance',ic:'🏆',t:'业绩'},{k:'restock',ic:'📦',t:'补货'},{k:'settings',ic:'⚙️',t:'设置'}
+  {k:'quick',ic:'<svg viewBox="0 0 24 24"><path d="M13.4 3 5.6 13.2h5.2l-.8 7.8 7.8-10.2H12.6l.8-7.8Z"/></svg>',t:'快卖'},{k:'board',ic:'<svg viewBox="0 0 24 24"><path d="M4 20v-7.5M9.6 20V6M15.2 20v-5.2M20.8 20V9.6M2.6 20h18.8"/></svg>',t:'看板'},{k:'products',ic:'<svg viewBox="0 0 24 24"><path d="M5.6 8.2h12.8l-1 12.1H6.6l-1-12.1Z"/><path d="M9.2 8.2V6.3a2.8 2.8 0 0 1 5.6 0v1.9"/></svg>',t:'商品'},
+  {k:'performance',ic:'<svg viewBox="0 0 24 24"><path d="M3.6 16.6 9.2 11l3.4 3 7-7"/><path d="M15 7h4.6v4.6"/></svg>',t:'业绩'},{k:'restock',ic:'<svg viewBox="0 0 24 24"><path d="M3.6 8.4 12 4l8.4 4.4v7.2L12 20l-8.4-4.4V8.4Z"/><path d="M3.6 8.4 12 12.8l8.4-4.4"/><path d="M12 12.8V20"/></svg>',t:'补货'}
 ];
+let _prevPage='quick';
+/* 顶栏齿轮：不在设置页→记住来源再进；已在设置页→退回来源。
+   底部 tab 不再有「设置」，所以必须能从设置页出来。 */
+function navSettings(){
+  if(cur==='settings'){ go(_prevPage||'quick'); return; }
+  _prevPage=cur; go('settings');
+}
 let calState={y:new Date().getFullYear(),m:new Date().getMonth(),selDay:''};
-let salesExpanded=true;                       // v2：售出记录默认展示全部，与「累计」口径一致
+let salesExpanded=false;                       // v2：售出记录默认展示全部，与「累计」口径一致
 let recRange='all';                           // v2：售出记录时间段 all|today|7|month
 let recType='sale';                           // v2.1：流水类型 sale|purchase|adjust|all
 let showBackups=false;                        // v2.1：设置页展开备份列表
 let prodFilter={cat:'__all__',sort:'rev'};    // v2：商品页筛选与排序（默认按总销售额）
 let _prodCatNames=['__all__'];
-let salesLimit=40;                            // 记录过长时分批展示
+let salesLimit=12;                            // 记录过长时分批展示
 
 /* ============ 渲染骨架 ============ */
 function renderTabbar(){
@@ -760,8 +1027,15 @@ function renderTabbar(){
     `<div class="tab ${t.k===cur?'on':''}" onclick="go('${t.k}')"><span class="ic">${t.ic}</span>${t.t}</div>`).join('');
 }
 function go(k){cur=k;const fab=document.getElementById('fab');
-  if(k==='board'||k==='restock'){fab.style.display='block';fab.textContent=k==='board'?'⚡ 记一笔':'🛒 记补货';}
-  else fab.style.display='none';
+  /* Bento：黑色圆形 ＋ 只在看板页出现（列表末留白 96px，不会压内容） */
+  fab.style.display = (k === 'board') ? 'flex' : 'none';
+  var _nb=document.getElementById('nbSet');
+  if(_nb){
+    var _inSet=(k==='settings');
+    _nb.innerHTML=_inSet?'&#8592;':'&#9881;';
+    _nb.title=_inSet?'返回':'设置';
+    _nb.style.color=_inSet?'var(--ink)':'';
+  }
   renderTabbar();render();}
 function quickOpen(){ if(cur==='restock') openPick('purchase','','补货'); else openPick('sale'); }
 
@@ -776,62 +1050,156 @@ function money(n){return '¥'+(Math.round(n*100)/100).toLocaleString('zh-CN');}
 
 /* ============ 各页面 ============ */
 function render(){
-  const T={board:'夜市娃娃小岛',products:'我的商品',performance:'销售业绩',restock:'智能补货',settings:'参数设置'};
-  const S={board:'摆摊记账 · 补货提醒',products:'分类筛选 · 默认按销售额排序',performance:'营业额与累计排行',restock:'该进什么、别进什么',settings:'周期与数据备份'};
+  const T={quick:'快卖',board:'看板',products:'我的商品',performance:'业绩',restock:'补货',settings:'参数设置'};
   document.getElementById('navTitle').textContent=T[cur];
-  document.getElementById('navSub').textContent=S[cur];
-  ({board:renderBoard,products:renderProducts,performance:renderPerformance,restock:renderRestock,settings:renderSettings}[cur])();
+  bentoTop();
+  ({quick:renderQuickPage,board:renderBoard,products:renderProducts,performance:renderPerformance,restock:renderRestock,settings:renderSettings}[cur])();
 }
 
+/* ============ 看板：Bento 拼图（今日营业额主卡 + 2×2 库存块 + 两张宽卡） ============ */
+function bentoTop(){
+  var el = document.getElementById('navDate');
+  if(!el) return;
+  var d = new Date(), wd = ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
+  el.textContent = (d.getMonth()+1) + '月' + d.getDate() + '日 ' + wd;
+}
 function renderBoard(){
-  const db=DB;let out=0,low=0,slow=0;
-  const items=db.products.map(p=>({p,a:analytics(p,db)}));
-  items.forEach(x=>{if(x.a.status==='out')out++;else if(x.a.status==='low')low++;if(x.a.slow)slow++;});
-  const bad=badStockList(db);
-  const alerts=items.filter(x=>x.a.status!=='ok').sort((x,y)=>x.a.status==='out'?-1:1)
-    .map(x=>({id:x.p.id,name:x.p.name,status:x.a.status,stock:x.p.stock,cover:coverText(x.p.stock,x.a.coverDays),avg:x.a.avgDaily.toFixed(1),need:x.a.need,image:x.p.image}));
-  const slows=items.filter(x=>x.a.slow&&x.p.stock>0).sort((x,y)=>idleSortKey(y.a.idleDays)-idleSortKey(x.a.idleDays))
-    .map(x=>({id:x.p.id,name:x.p.name,stock:x.p.stock,cover:coverText(x.p.stock,x.a.coverDays),total:x.a.totalSold,idle:x.a.idleDays,never:x.a.never}));
-  let h=`
-  <div class="stat-grid">
-    <div class="stat" style="background:var(--teal)"><div class="n">${db.products.length}</div><div class="l">商品种类</div></div>
-    <div class="stat" style="background:var(--red)"><div class="n">${out}</div><div class="l">缺货</div></div>
-    <div class="stat" style="background:var(--yellow);color:#5a4a16"><div class="n">${low}</div><div class="l">预警</div></div>
-    <div class="stat" style="background:var(--blue)"><div class="n">${slow}</div><div class="l">滞销</div></div>
-  </div>
-  ${bad.length?`<div class="card" style="border:2px solid var(--error)">
-    <div class="card-h"><span style="color:var(--error)">🚨 库存异常 ${bad.length} 个</span></div>
-    <div class="meta">这些商品的库存和流水对不上、或出现负数。<b>按异常库存去进货会进错量</b>，先校正再补货。</div>
-    ${bad.slice(0,5).map(p=>`<div class="meta" style="margin-top:6px">· ${esc(p.name)}：账面 <b>${Number(p.stock||0)}</b>，按流水应为 <b>${stockFromHistory(p,db)}</b>${Number(p.stock||0)<0?'（负数）':''}</div>`).join('')}
-    ${bad.length>5?`<div class="meta">…还有 ${bad.length-5} 个</div>`:''}
-    <button class="btn btn-danger" style="margin-top:10px" onclick="openStocktake()">🧮 去盘点校正</button>
-  </div>`:''}
-  <div class="section-title">⚠ 需要关注</div>`;
-  if(alerts.length){
-    h+=alerts.map(a=>`
-    <div class="card">
-      <div style="display:flex;align-items:center;gap:10px">
-        <div class="thumb" onclick="preview('${a.image}')">${thumbHTML(a)}</div>
-        <div style="flex:1;min-width:0">
-          <div class="name">${esc(a.name)} <span class="tag ${a.status==='out'?'t-out':'t-low'}">${a.status==='out'?'缺货':'预警'}</span></div>
-          <div class="meta">库存 ${a.stock} · 日均 ${a.avg} · 还能卖 ${a.cover} 天</div>
-          ${a.need>0?`<div class="meta" style="color:#c92a2a">建议进货：${a.need}</div>`:''}
-        </div>
-        <button class="btn btn-green btn-xs" onclick="openPick('sale','${a.id}')">卖出</button>
-      </div>
-    </div>`).join('');
-  }else h+=`<div class="empty">暂时都安全 ✅</div>`;
-  h+=`<div class="section-title">🐌 滞销观察（${slows.length} 个${slows.some(s=>s.never)?' · 从未卖出 '+slows.filter(s=>s.never).length+' 个':''}）</div>`;
+  var db = DB, pd = db.settings.periodDays;
+  var t = todaySales(db);
+  var items = db.products.map(function(p){ return {p:p, a:analytics(p, db)}; });
+  var bad = badStockList(db);
+  /* 缺货排最前，其次按日均卖得快慢 */
+  var alerts = items.filter(function(x){ return x.a.status !== 'ok'; })
+    .sort(function(x, y){
+      var d = (y.a.status === 'out' ? 1 : 0) - (x.a.status === 'out' ? 1 : 0);
+      return d || (y.a.avgDaily - x.a.avgDaily);
+    });
+  var idleLim = (db.settings.slowIdleDays!=null ? db.settings.slowIdleDays : 21);
+  var slows = items.filter(function(x){
+    if(x.p.stock <= 0) return false;
+    if(x.a.never) return x.a.eligible;
+    return x.a.idleDays != null && x.a.idleDays > idleLim;
+  })
+    .sort(function(x, y){ return idleSortKey(y.a.idleDays) - idleSortKey(x.a.idleDays); });
+  var top = v3TodayTop(db, 3);
+
+  /* 拼图四块：在库件数 / 缺货 / 预警 / 滞销 */
+  var inStock = 0, outN = 0, lowN = 0, slowN = 0;
+  items.forEach(function(x){
+    inStock += Math.max(0, Number(x.p.stock || 0));
+    if(x.a.status === 'out') outN++;
+    else if(x.a.status === 'low') lowN++;
+    if(x.a.slow && x.p.stock > 0) slowN++;
+  });
+
+  /* 环比：跟昨天比营业额。涨幅过大时用「倍」说，不写 +900% */
+  var two = v3RevByDay(db, 2), yRev = two.length > 1 ? two[0].rev : 0;
+  var dTxt = '', dCls = '';
+  if(yRev > 0 && t.rev !== yRev){
+    var rate = t.rev / yRev;
+    if(t.rev > yRev){
+      dTxt = rate >= 2 ? ('+' + (Math.round(rate * 10) / 10) + ' 倍') : ('+' + Math.round((rate - 1) * 100) + '%');
+    } else {
+      dTxt = ('-' + Math.round((1 - rate) * 100) + '%');
+      dCls = ' down';
+    }
+  }
+
+  /* 近 7 天迷你柱 */
+  var week = v3RevByDay(db, 7), wmax = 1, wi;
+  for(wi = 0; wi < week.length; wi++) if(week[wi].rev > wmax) wmax = week[wi].rev;
+
+  var h = '';
+
+  /* 1. 主卡：全页唯一黑色块 */
+  h += '<div class="b-hero">'
+    + '<div class="b-hero-top"><span class="b-lab">今日营业额</span>'
+    + (dTxt ? '<span class="b-delta' + dCls + '">' + dTxt + '</span>' : '') + '</div>'
+    + '<div class="b-amt"><i>¥</i>' + Math.round(t.rev) + '</div>'
+    + '<div class="b-sub">卖出 ' + t.qty + ' 件' + (t.qty ? ' · 客单 ¥' + Math.round(t.rev / t.qty) : '') + '</div>'
+    + '<div class="b-week">';
+  for(wi = 0; wi < week.length; wi++){
+    var d = week[wi];
+    var hp = d.rev > 0 ? Math.max(8, Math.round(d.rev / wmax * 100)) : 3;
+    h += '<i class="' + (wi === week.length - 1 ? 'today' : '') + '" style="height:' + hp + '%"></i>';
+  }
+  h += '</div></div>';
+
+  /* 2. 拼图块：2 列不等大 */
+  h += '<div class="b-grid">'
+    + '<div class="b-tile big"><div class="b-t-top"><span>在库</span><span class="b-em">📦</span></div>'
+    + '<div><div class="b-t-n">' + inStock + '</div><div class="b-t-u">件 · ' + db.products.length + ' 个品种</div></div></div>'
+    + '<div class="b-tile"><div class="b-t-top"><span>缺货</span><span class="b-em">⛔</span></div>'
+    + '<div class="b-t-n" style="color:var(--bento-out)">' + outN + '</div></div>'
+    + '<div class="b-tile"><div class="b-t-top"><span>预警</span><span class="b-em">⚠</span></div>'
+    + '<div class="b-t-n" style="color:var(--bento-low)">' + lowN + '</div></div>'
+    + '<div class="b-tile wide"><div class="b-t-top"><span>滞销</span><span class="b-em">💤</span></div>'
+    + '<div class="b-t-n" style="color:var(--bento-slow)">' + slowN + '</div></div>'
+    + '</div>';
+
+  /* 3. 库存异常：安全底线，必须保留 */
+  if(bad.length){
+    h += '<div class="b-card" style="border:1px solid #f7c9ca">'
+      + '<div class="b-card-h"><span style="color:var(--bento-out)">库存异常 ' + bad.length + ' 个</span>'
+      + '<span class="b-card-x a" onclick="openStocktake()">去校正 ›</span></div>'
+      + '<div class="b-list">' + bad.slice(0, 3).map(function(p){
+          return '<div class="b-li"><span class="b-li-n">' + esc(p.name) + '</span>'
+            + '<span class="b-li-v">' + Number(p.stock||0) + ' → ' + stockFromHistory(p, db) + '</span></div>';
+        }).join('') + '</div></div>';
+  }
+
+  /* 4. 宽卡：该进货了（横向 chips） */
+  var needList = alerts.filter(function(x){ return x.a.need > 0; }).slice(0, 10);
+  var needQty = 0, needCost = 0;
+  needList.forEach(function(x){ needQty += x.a.need; needCost += x.a.need * Number(x.p.cost || 0); });
+  h += '<div class="b-card">'
+    + '<div class="b-card-h"><span>该进货了</span>'
+    + (needList.length
+        ? '<span class="b-card-x">' + needQty + ' 件 · 花 ¥' + Math.round(needCost) + ' ›</span>'
+        : '<span class="b-card-x">0</span>')
+    + '</div>';
+  if(needList.length){
+    h += '<div class="b-chips">' + needList.map(function(x){
+      return '<span class="b-chip" onclick="openPick(\'purchase\',\'' + x.p.id + '\',\'补货\')">'
+        + '<b>' + esc(x.p.name) + '</b><em>+' + x.a.need + '</em></span>';
+    }).join('') + '</div>';
+  } else {
+    h += '<div class="empty" style="padding:6px 0">不用补货</div>';
+  }
+  h += '</div>';
+
+  /* 5. 宽卡：最久没卖（3 行清单） */
+  var heldSlow = 0;
+  slows.forEach(function(x){ heldSlow += Number(x.p.stock||0) * Number(x.p.cost||0); });
+  h += '<div class="b-card">'
+    + '<div class="b-card-h"><span>最久没卖</span>'
+    + '<span class="b-card-x a" onclick="go(\'restock\')">' + slows.length + ' 个 · 压 ¥' + Math.round(heldSlow) + ' ›</span>'
+    + '</div>';
   if(slows.length){
-    h+=slows.slice(0,12).map(s=>`
-    <div class="card">
-      <div class="name">${esc(s.name)} <span class="tag t-slow">${s.never?'从未卖出':'久未卖出'}</span></div>
-      <div class="meta">${idleText(s.idle)} · 现存 ${s.stock} 件 · 近${db.settings.periodDays}天卖 ${s.total} 件</div>
-    </div>`).join('');
-    if(slows.length>12) h+=`<div class="meta" style="text-align:center;padding:4px 0">…还有 ${slows.length-12} 个，去「补货」页看完整清单</div>`;
-  }else h+=`<div class="empty">没有滞销商品，赞 👍</div>`;
-  h+=``;
-  document.getElementById('page').innerHTML=h;
+    h += '<div class="b-list">' + slows.slice(0, 3).map(function(x){
+      var idle = x.a.never ? '没卖过' : (x.a.idleDays + ' 天没卖');
+      return '<div class="b-li" onclick="openPick(\'sale\',\'' + x.p.id + '\')">'
+        + '<span class="b-li-n">' + esc(x.p.name) + '</span>'
+        + '<span class="b-li-v"><em>' + idle + '</em> · 还剩 ' + x.p.stock + ' 件</span></div>';
+    }).join('') + '</div>';
+  } else {
+    h += '<div class="empty" style="padding:6px 0">没有滞销</div>';
+  }
+  h += '</div>';
+
+  /* 6. 今天卖得好的（放在最后，不抢首屏） */
+  if(top.length){
+    h += '<div class="b-card">'
+      + '<div class="b-card-h"><span>今天卖得好的</span>'
+      + '<span class="b-card-x a" onclick="go(\'performance\')">全部 ›</span></div>'
+      + '<div class="b-list">' + top.map(function(o){
+          return '<div class="b-li" onclick="preview(\'' + o.p.image + '\')">'
+            + '<span class="b-li-n">' + esc(o.p.name) + '</span>'
+            + '<span class="b-li-v">' + o.qty + ' 件 · ¥' + Math.round(o.rev) + '</span></div>';
+        }).join('') + '</div></div>';
+  }
+
+  document.getElementById('page').innerHTML = h;
 }
 
 /* ============ 商品页：分类筛选 + 排序（默认按总销售额） ============ */
@@ -842,227 +1210,367 @@ function productCats(db){
   arr.sort((a,b)=>b.n-a.n||a.c.localeCompare(b.c,'zh'));
   return arr;
 }
+/* ============ 商品页：搜索 + 分类 + 密集列表（2026-11 重构） ============ */
 function renderProducts(){
-  const db=DB;
-  const rows=db.products.map(p=>({p:p,at:allTime(p,db),a:analytics(p,db)}));
-  const totalRev=rows.reduce((s,r)=>s+r.at.rev,0);
-  const totalQty=rows.reduce((s,r)=>s+r.at.qty,0);
-  const cats=productCats(db);
-  _prodCatNames=['__all__'].concat(cats.map(c=>c.c));
-  // 若当前选中的分类已被清空/改名，自动回到「全部」，避免出现空列表
-  if(prodFilter.cat!=='__all__' && !cats.some(c=>c.c===prodFilter.cat)) prodFilter.cat='__all__';
-  let list=rows.filter(r=>prodFilter.cat==='__all__'||((r.p.cat||'').trim()||'未分类')===prodFilter.cat);
-  const sorters={
-    rev:(x,y)=>y.at.rev-x.at.rev||y.at.qty-x.at.qty,
-    qty:(x,y)=>y.at.qty-x.at.qty||y.at.rev-x.at.rev,
-    profit:(x,y)=>y.at.profit-x.at.profit||y.at.rev-x.at.rev,
-    stock:(x,y)=>x.p.stock-y.p.stock||y.at.rev-x.at.rev,
-    recent:(x,y)=>String(y.at.last||'').localeCompare(String(x.at.last||''))||y.at.rev-x.at.rev
-  };
-  list=list.slice().sort(sorters[prodFilter.sort]||sorters.rev);
-  const sortOpts=[['rev','总销售额（累计）'],['qty','累计销量'],['profit','累计利润'],['stock','库存少 → 多'],['recent','最近卖出']];
-  let h=`
-  <div class="stat-grid">
-    <div class="stat" style="background:var(--teal)"><div class="n">${db.products.length}</div><div class="l">商品种类</div></div>
-    <div class="stat" style="background:var(--orange)"><div class="n">${money(totalRev)}</div><div class="l">累计销售额</div></div>
-    <div class="stat" style="background:var(--blue)"><div class="n">${totalQty}</div><div class="l">累计卖出(件)</div></div>
-    <div class="stat" style="background:var(--purple)"><div class="n">${cats.length}</div><div class="l">分类数</div></div>
-  </div>
-  <button class="btn btn-primary" style="margin-top:12px" onclick="batchImport()">🖼 选图增加商品</button>
-  <button class="btn btn-ghost" style="margin-top:8px" onclick="openStocktake()">🧮 库存盘点（拿实物对一遍）${badStockList(db).length?'　⚠ 有异常':''}</button>`;
+  var db = DB;
+  var rows = db.products.map(function(p){ return {p:p, at:allTime(p, db), a:analytics(p, db)}; });
+  var totalRev = 0, totalQty = 0;
+  rows.forEach(function(r){ totalRev += r.at.rev; totalQty += r.at.qty; });
+  var cats = productCats(db);
+  _prodCatNames = ['__all__'].concat(cats.map(function(c){ return c.c; }));
+  if(prodFilter.cat !== '__all__' && !cats.some(function(c){ return c.c === prodFilter.cat; })) prodFilter.cat = '__all__';
 
-  if(db.products.length){
-    h+=`
-    <div class="filter-card">
-      <label class="label" style="margin-top:0">按分类看</label>
-      <div class="chipbar">
-        <span class="chip ${prodFilter.cat==='__all__'?'on':''}" onclick="setProdCat(0)">全部 ${db.products.length}</span>
-        ${cats.map((c,i)=>`<span class="chip ${prodFilter.cat===c.c?'on':''}" onclick="setProdCat(${i+1})">${esc(c.c)} ${c.n}</span>`).join('')}
-      </div>
-      <label class="label">排序方式</label>
-      <select class="input" style="margin-bottom:10px" onchange="setProdSort(this.value)">
-        ${sortOpts.map(o=>`<option value="${o[0]}" ${prodFilter.sort===o[0]?'selected':''}>${o[1]}</option>`).join('')}
-      </select>
-      <div class="meta" style="margin:0 0 10px">当前显示 <b>${list.length}</b> 个${prodFilter.cat==='__all__'?'':' · 分类「'+esc(prodFilter.cat)+'」'} · 这 ${list.length} 个累计卖了 <b>${list.reduce((s,r)=>s+r.at.qty,0)}</b> 件，销售额 <b>${money(list.reduce((s,r)=>s+r.at.rev,0))}</b></div>
-    </div>`;
+  var list = rows.filter(function(r){
+    return prodFilter.cat === '__all__' || ((r.p.cat||'').trim() || '未分类') === prodFilter.cat;
+  });
+  var kw = String(_prodKw||'').trim().toLowerCase();
+  if(kw){
+    list = list.filter(function(r){
+      return String(r.p.name||'').toLowerCase().indexOf(kw) >= 0 || String(r.p.cat||'').toLowerCase().indexOf(kw) >= 0;
+    });
+  }
+  var sorters = {
+    rev:    function(x,y){ return y.at.rev - x.at.rev || y.at.qty - x.at.qty; },
+    qty:    function(x,y){ return y.at.qty - x.at.qty || y.at.rev - x.at.rev; },
+    profit: function(x,y){ return y.at.profit - x.at.profit || y.at.rev - x.at.rev; },
+    stock:  function(x,y){ return x.p.stock - y.p.stock || y.at.rev - x.at.rev; },
+    recent: function(x,y){ return String(y.at.last||'').localeCompare(String(x.at.last||'')) || y.at.rev - x.at.rev; }
+  };
+  list = list.slice().sort(sorters[prodFilter.sort] || sorters.rev);
+
+  var badN = badStockList(db).length;
+  var h = '';
+
+  /* 汇总：一行三格 */
+  h += '<div class="v3-sum">'
+    + '<div class="c"><div class="n">' + db.products.length + '</div><div class="l">商品种类</div></div>'
+    + '<div class="c"><div class="n">' + totalQty + '</div><div class="l">累计卖出(件)</div></div>'
+    + '<div class="c"><div class="n">' + money(totalRev) + '</div><div class="l">累计销售额</div></div>'
+    + '</div>';
+  h += '<div class="v3-line"><span>共 ' + cats.length + ' 个分类</span>'
+    + '<span class="a" onclick="openStocktake()">库存盘点' + (badN ? '（' + badN + ' 个异常）' : '') + ' ›</span></div>';
+
+  if(!db.products.length){
+    h += '<div class="empty" style="padding:26px 0"><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><button class="btn btn-primary" style="width:210px" onclick="openAdd()">＋ 添加商品</button><button class="btn btn-ghost" style="width:210px" onclick="importData()">导入备份</button></div></div>';
+    document.getElementById('page').innerHTML = h;
+    return;
   }
 
-  if(list.length){
-    h+=list.map(r=>{const it={id:r.p.id,name:r.p.name,cat:r.p.cat,cost:r.p.cost,price:r.p.price,stock:r.p.stock,safe:r.p.safetyStock,image:r.p.image,status:r.a.status,cover:coverText(r.p.stock,r.a.coverDays),qty:r.at.qty,rev:r.at.rev,profit:r.at.profit,last:r.at.last,drift:stockDrift(r.p,db),hist:stockFromHistory(r.p,db)};return `
-    <div class="card"${it.drift!==0||it.stock<0?' style="border-color:var(--error)"':''}>
-      <div style="display:flex;gap:12px;align-items:flex-start">
-        <div class="thumb" onclick="preview('${it.image}')">${thumbHTML(it)}</div>
-        <div style="flex:1;min-width:0">
-          <div class="name">${esc(it.name)} <span class="tag ${it.status==='out'?'t-out':(it.status==='low'?'t-low':'t-ok')}">${it.status==='out'?'缺货':(it.status==='low'?'预警':'正常')}</span>${it.stock<0?' <span class="badge-bad">库存负数</span>':''}${it.drift!==0?' <span class="badge-bad">对不上账</span>':''}</div>
-          <div class="meta"><span class="tag t-cat">${esc(it.cat)||'未分类'}</span> 进¥${it.cost} / 售¥${it.price}</div>
-          <div class="meta">累计卖出 <b>${it.qty}</b> 件 · 销售额 <b style="color:var(--primary-d)">${money(it.rev)}</b> · 利润 ${money(it.profit)}</div>
-          <div class="meta">库存 <b>${it.stock}</b> / ${it.safe}（预警线）· 还能卖 ${it.cover} 天${it.last?' · 最近卖出 '+it.last.slice(5):''}${it.drift!==0?(' · <span class="stk-bad">按流水应为 '+it.hist+'，差 '+it.drift+'</span>'):''}</div>
-        </div>
-      </div>
-      <div class="op-bar">
-        <button class="btn btn-green btn-xs" onclick="openPick('sale','${it.id}')">卖出</button>
-        <button class="btn btn-primary btn-xs" onclick="openPick('purchase','${it.id}')">进货</button>
-        <button class="btn btn-ghost btn-xs" onclick="openEdit('${it.id}')">编辑</button>
-      </div>
-    </div>`;}).join('');
-  }else if(db.products.length){
-    h+=`<div class="empty">这个分类下还没有商品</div>`;
-  }else h+=`<div class="empty">还没有商品，点上方「新增商品」</div>`;
-  document.getElementById('page').innerHTML=h;
+  /* 搜索 + 加商品 */
+  h += '<div class="v3-srow" style="margin-top:4px">'
+    + '<div class="qp-search" style="flex:1;margin-bottom:0"><span class="qp-ic">🔍</span>'
+    + '<input id="pSearch" class="qp-input" type="search" autocomplete="off" placeholder="搜商品名或分类" value="' + esc(_prodKw) + '" oninput="prodSearch(this.value)"></div>'
+    + '<button class="v3-add" onclick="batchImport()" title="选图增加商品">＋</button>'
+    + '</div>';
+
+  /* 分类 */
+  h += '<div class="chipbar">'
+    + '<span class="chip ' + (prodFilter.cat === '__all__' ? 'on' : '') + '" onclick="setProdCat(0)">全部 ' + db.products.length + '</span>'
+    + cats.map(function(c, i){
+        return '<span class="chip ' + (prodFilter.cat === c.c ? 'on' : '') + '" onclick="setProdCat(' + (i+1) + ')">' + esc(c.c) + ' ' + c.n + '</span>';
+      }).join('')
+    + '</div>';
+
+  /* 排序：chip 代替下拉框，浅色样式与「分类」区分开 */
+  var sortOpts = [['rev','销售额'],['qty','销量'],['profit','利润'],['stock','库存少'],['recent','最近卖']];
+  h += '<div class="v3-sorts"><span class="lb">排序</span>'
+    + sortOpts.map(function(o){
+        return '<span class="chip-s ' + (prodFilter.sort === o[0] ? 'on' : '') + '" onclick="setProdSort(\'' + o[0] + '\')">' + o[1] + '</span>';
+      }).join('')
+    + '</div>';
+
+  h += '<div class="v3-cnt">显示 <b>' + list.length + '</b> 个</div>';
+
+  /* 商品行 */
+  if(!list.length){
+    h += '<div class="empty">没找到「' + esc(_prodKw) + '」<br>'
+      + '<span class="inline-btn" style="margin-top:10px" onclick="prodReset()">清空筛选</span></div>';
+  } else {
+    h += list.map(function(r){
+      var p = r.p, at = r.at, a = r.a;
+      var stk = Number(p.stock||0), safe = Number(p.safetyStock||0);
+      var drift = stockDrift(p, db);
+      var cls = stk <= 0 ? 'bad' : (stk < safe ? 'warn' : '');
+      var tag = stk <= 0 ? '<span class="tag t-out">缺货</span>'
+        : (stk < safe ? '<span class="tag t-low">预警</span>' : '');
+      var extra = (drift !== 0) ? ' <span class="badge-bad">对不上账</span>' : '';
+      var open = (_prodOpen === p.id);
+      var o = '<div class="v3-row tap">'
+        + '<div class="v3-th" onclick="event.stopPropagation();preview(\'' + p.image + '\')">' + thumbHTML(p) + '</div>'
+        + '<div class="v3-bd" onclick="prodToggle(\'' + p.id + '\')">'
+        + '<div class="v3-t">' + esc(p.name) + ' ' + tag + extra + '</div>'
+        + '<div class="v3-s">' + (esc(p.cat) || '未分类') + ' · 进¥' + p.cost + '/售¥' + p.price + ' · 卖过 ' + at.qty + ' 件</div>'
+        + '</div>'
+        + '<div class="v3-v" onclick="prodToggle(\'' + p.id + '\')"><div class="v3-vn ' + cls + '">' + stk + '</div><div class="v3-vl">件</div></div>'
+        + '</div>';
+      if(open){
+        o += '<div class="v3-open">'
+          + '<div class="v3-open-s">累计销售额 <b>' + money(at.rev) + '</b> · 赚 <b>' + money(at.profit) + '</b>'
+          + (at.last ? ' · 最近卖出 ' + at.last.slice(5) : ' · 还没卖过')
+          + (drift !== 0 ? '<br><span class="stk-bad">按流水应为 ' + stockFromHistory(p, db) + '，差 ' + drift + '</span>' : '')
+          + (stk > 0 && isFinite(a.coverDays) ? '<br>还能卖 ' + coverText(stk, a.coverDays) + ' 天' : '')
+          + '</div>'
+          + '<div class="v3-open-b">'
+          + '<button class="v3-mini g" onclick="openPick(\'sale\',\'' + p.id + '\')">卖出</button>'
+          + '<button class="v3-mini" onclick="openPick(\'purchase\',\'' + p.id + '\')">进货</button>'
+          + '<button class="v3-mini o" onclick="openEdit(\'' + p.id + '\')">编辑</button>'
+          + '</div></div>';
+      }
+      return o;
+    }).join('');
+  }
+
+  document.getElementById('page').innerHTML = h;
 }
-function setProdCat(i){prodFilter.cat=_prodCatNames[i]||'__all__';renderProducts();}
-function setProdSort(v){prodFilter.sort=v||'rev';renderProducts();}
+function setProdCat(i){ prodFilter.cat = _prodCatNames[i] || '__all__'; renderProducts(); }
+function setProdSort(v){ prodFilter.sort = v || 'rev'; renderProducts(); }
+function prodSearch(v){
+  _prodKw = String(v||'');
+  var inp = document.getElementById('pSearch');
+  if(inp && inp.value !== _prodKw) inp.value = _prodKw;
+  /* 只重绘列表，避免输入框丢焦点 */
+  var sc = document.querySelector('.scroll');
+  var top = sc ? sc.scrollTop : 0;
+  renderProducts();
+  var sc2 = document.querySelector('.scroll');
+  if(sc2) sc2.scrollTop = top;
+  var inp2 = document.getElementById('pSearch');
+  if(inp2) inp2.value = _prodKw;
+}
+function prodReset(){ _prodKw = ''; prodFilter.cat = '__all__'; renderProducts(); }
+function prodToggle(id){
+  _prodOpen = (_prodOpen === id ? '' : id);
+  var sc = document.querySelector('.scroll');
+  var top = sc ? sc.scrollTop : 0;
+  renderProducts();
+  var sc2 = document.querySelector('.scroll');
+  if(sc2) sc2.scrollTop = top;
+}
 
 /* ============ 业绩页：全部改「累计」口径 + 对账 ============ */
+/* ============ 业绩页：先结论、后明细（2026-11 重构） ============ */
 function renderPerformance(){
-  const db=DB;const t=todaySales(db),m=monthSales(db);
-  const names={};db.products.forEach(p=>names[p.id]=p.name);
-  /* 唯一数据源：全部销售流水。排行、记录、对账全部由它派生，避免口径打架 */
-  const allSales=db.tx.map((x,i)=>({x:x,i:i})).filter(o=>o.x.type==='sale')
-    .sort((a,b)=>{ if(a.x.date!==b.x.date) return a.x.date<b.x.date?1:-1; return b.i-a.i; })
-    .map(o=>{
-      const x=o.x;const p=db.products.find(y=>y.id===x.productId);
-      const mny=Math.round(x.amount!=null?x.amount:((p?p.price:0)*x.qty));
-      return {id:x.id,pid:x.productId,name:names[x.productId]||'已删除',qty:x.qty,date:x.date,note:x.note,money:mny,gone:!p};
+  var db = DB;
+  var tod = todayISO();
+  var rangeLabel = {today:'今天', '7':'近 7 天', month:'本月', all:'全部'};
+  var st = v3RangeStat(db, _perfRange);
+
+  var names = {};
+  db.products.forEach(function(p){ names[p.id] = p.name; });
+  /* 唯一数据源：全部销售流水 */
+  var allSales = db.tx.map(function(x, i){ return {x:x, i:i}; })
+    .filter(function(o){ return o.x.type === 'sale'; })
+    .sort(function(a, b){ if(a.x.date !== b.x.date) return a.x.date < b.x.date ? 1 : -1; return b.i - a.i; })
+    .map(function(o){
+      var x = o.x, p = v3Product(x.productId);
+      var mny = Math.round(x.amount != null ? x.amount : ((p ? p.price : 0) * x.qty));
+      return {id:x.id, pid:x.productId, name:names[x.productId] || '已删除', qty:x.qty, date:x.date,
+              note:x.note, money:mny, gone:!p, orderId:x.orderId || ''};
     });
-  const sumQty=allSales.reduce((s,r)=>s+r.qty,0);
-  const sumMoney=allSales.reduce((s,r)=>s+r.money,0);
+  var sumQty = 0, sumMoney = 0;
+  allSales.forEach(function(r){ sumQty += r.qty; sumMoney += r.money; });
 
-  /* 流水记录表用：全部类型（售出/进货/调整）。与上面的「销售」口径分开计算，互不干扰 */
-  const allMoves=db.tx.map((x,i)=>({x:x,i:i}))
-    .sort((a,b)=>{ if(a.x.date!==b.x.date) return a.x.date<b.x.date?1:-1; return b.i-a.i; })
-    .map(o=>{
-      const x=o.x;const p=db.products.find(y=>y.id===x.productId);
-      const mny=x.type==='adjust'?0:Math.round(x.amount!=null?x.amount:((p?p.price:0)*x.qty));
-      return {id:x.id,pid:x.productId,name:names[x.productId]||'已删除',type:x.type,qty:Number(x.qty||0),
-        delta:txDelta(x),date:x.date,note:x.note,money:mny,gone:!p};
+  var allMoves = db.tx.map(function(x, i){ return {x:x, i:i}; })
+    .sort(function(a, b){ if(a.x.date !== b.x.date) return a.x.date < b.x.date ? 1 : -1; return b.i - a.i; })
+    .map(function(o){
+      var x = o.x, p = v3Product(x.productId);
+      var mny = x.type === 'adjust' ? 0 : Math.round(x.amount != null ? x.amount : ((p ? p.price : 0) * x.qty));
+      return {id:x.id, pid:x.productId, name:names[x.productId] || '已删除', type:x.type, qty:Number(x.qty||0),
+              delta:txDelta(x), date:x.date, note:x.note, money:mny, gone:!p};
     });
 
-  /* 库存自证：账面库存合计 vs 按流水推算合计，两者必须相等 */
-  const bookTotal=db.products.reduce((s,p)=>s+Number(p.stock||0),0);
-  const histTotal=db.products.reduce((s,p)=>s+stockFromHistory(p,db),0);
-  const stockBadList=db.products.filter(p=>isStockBad(p,db));
+  var bookTotal = 0, histTotal = 0;
+  db.products.forEach(function(p){ bookTotal += Number(p.stock||0); histTotal += stockFromHistory(p, db); });
+  var stockBadList = db.products.filter(function(p){ return isStockBad(p, db); });
 
-  /* 排行：现存商品的全部累计 */
-  const active=db.products.map(p=>({p:p,at:allTime(p,db),a:analytics(p,db)})).filter(r=>r.at.qty>0)
-    .sort((x,y)=>y.at.rev-x.at.rev||y.at.qty-x.at.qty);
-  const maxRev=active.length?active[0].at.rev:1;
-  const rankQty=active.reduce((s,r)=>s+r.at.qty,0);
-  const rankMoney=active.reduce((s,r)=>s+r.at.rev,0);
-  /* 对账：记录里属于「已删除商品」的旧流水 */
-  const goneQty=allSales.filter(r=>r.gone).reduce((s,r)=>s+r.qty,0);
-  const goneMoney=allSales.filter(r=>r.gone).reduce((s,r)=>s+r.money,0);
-  const gapQty=rankQty+goneQty-sumQty;       // 正常应为 0
-  const gapMoney=rankMoney+goneMoney-sumMoney;
+  var active = db.products.map(function(p){ return {p:p, at:allTime(p, db), a:analytics(p, db)}; })
+    .filter(function(r){ return r.at.qty > 0; })
+    .sort(function(x, y){ return y.at.rev - x.at.rev || y.at.qty - x.at.qty; });
+  var maxRev = active.length ? active[0].at.rev : 1;
+  var rankQty = 0, rankMoney = 0;
+  active.forEach(function(r){ rankQty += r.at.qty; rankMoney += r.at.rev; });
+  var goneQty = 0, goneMoney = 0;
+  allSales.forEach(function(r){ if(r.gone){ goneQty += r.qty; goneMoney += r.money; } });
+  var gapQty = rankQty + goneQty - sumQty;
+  var gapMoney = rankMoney + goneMoney - sumMoney;
 
-  /* 售出记录：时间段筛选 */
-  const tod=todayISO();
-  const weekFrom=daysAgoISO(6);
-  const mon=tod.slice(0,7);
-  const rangeFns={
-    all:()=>true,
-    today:r=>r.date===tod,
-    '7':r=>r.date>=weekFrom,
-    month:r=>r.date.slice(0,7)===mon
+  /* 流水筛选 */
+  var weekFrom = daysAgoISO(6), mon = tod.slice(0, 7);
+  var rangeFns = {
+    all: function(){ return true; },
+    today: function(r){ return r.date === tod; },
+    '7': function(r){ return r.date >= weekFrom; },
+    month: function(r){ return r.date.slice(0, 7) === mon; }
   };
-  const rangeLabel={all:'全部',today:'今天','7':'近7天',month:'本月'};
-  const typeLabel={all:'全部类型',sale:'卖出',purchase:'进货',adjust:'库存调整'};
-  const typeCount={all:0,sale:0,purchase:0,adjust:0};
-  const inRange=allMoves.filter(rangeFns[recRange]||rangeFns.all);
-  inRange.forEach(r=>{typeCount[r.type]=(typeCount[r.type]||0)+1;});
-  const shown=inRange.filter(r=>recType==='all'||r.type===recType);
-  const view=salesExpanded?shown:shown.slice(0,salesLimit);
-  const rangeQty=shown.filter(r=>r.type==='sale').reduce((s,r)=>s+r.qty,0);
-  const rangeMoney=shown.filter(r=>r.type==='sale').reduce((s,r)=>s+r.money,0);
-  const rangeIn=shown.filter(r=>r.type==='purchase').reduce((s,r)=>s+r.qty,0);
-  const rangeAdj=shown.filter(r=>r.type==='adjust').reduce((s,r)=>s+r.delta,0);
+  var recRangeLabel = {all:'全部', today:'今天', '7':'近7天', month:'本月'};
+  var typeLabel = {all:'全部', sale:'卖出', purchase:'进货', adjust:'调整'};
+  var typeCount = {all:0, sale:0, purchase:0, adjust:0};
+  var inRange = allMoves.filter(rangeFns[recRange] || rangeFns.all);
+  inRange.forEach(function(r){ typeCount[r.type] = (typeCount[r.type] || 0) + 1; });
+  var shown = inRange.filter(function(r){ return recType === 'all' || r.type === recType; });
+  var rQty = 0, rMoney = 0, rIn = 0, rAdj = 0;
+  shown.forEach(function(r){
+    if(r.type === 'sale'){ rQty += r.qty; rMoney += r.money; }
+    else if(r.type === 'purchase') rIn += r.qty;
+    else rAdj += r.delta;
+  });
+  var view = salesExpanded ? shown : shown.slice(0, salesLimit);
 
-  /* 日历（保持不变，按所选月份统计营业额） */
-  const y=calState.y,mth=calState.m,prefix=y+'-'+z(mth+1)+'-';
-  const revByDay={};db.tx.forEach(x=>{if(x.type==='sale'&&x.date.indexOf(prefix)===0){const d=parseInt(x.date.slice(8,10),10);const p=db.products.find(q=>q.id===x.productId);revByDay[d]=(revByDay[d]||0)+(x.amount!=null?x.amount:((p?p.price:0)*x.qty));}});
-  const firstWd=new Date(y,mth,1).getDay(),daysInMonth=new Date(y,mth+1,0).getDate(),todayI=todayISO();
-  let total=0,activeDays=0,best=0;for(let d=1;d<=daysInMonth;d++){const r=Math.round(revByDay[d]||0);total+=r;if(r>0)activeDays++;if(r>best)best=r;}
-  const cells=[];
-  for(let i=0;i<firstWd;i++)cells.push({day:'',rev:0,blank:true});
-  for(let d=1;d<=daysInMonth;d++){const iso=prefix+z(d);const r=Math.round(revByDay[d]||0);let lv=0;if(r>0)lv=best>0?Math.min(4,Math.ceil(r/best*4)):1;cells.push({day:d,iso,rev:r,lv,today:iso===todayI,sel:iso===calState.selDay});}
-  while(cells.length%7!==0)cells.push({day:'',rev:0,blank:true});
-  const wd=['日','一','二','三','四','五','六'];
-  let calHtml=`<div class="cal-head"><button onclick="prevMonth()">‹ 上月</button><div class="m">${y}年${mth+1}月</div><button onclick="nextMonth()">下月 ›</button></div>
-  <div class="cal-grid">${wd.map(w=>`<div class="wd">${w}</div>`).join('')}`;
-  cells.forEach(c=>{if(c.blank)calHtml+=`<div class="cal-cell blank"></div>`;else calHtml+=`<div class="cal-cell lv${c.lv} ${c.today?'today':''} ${c.sel?'sel':''}" onclick="tapDay('${c.iso}')"><span class="d">${c.day}</span><span class="r">${c.rev>0?'¥'+c.rev:'·'}</span></div>`;});
-  calHtml+=`</div>
-  <div class="legend"><span class="sw" style="background:#f6f2ea"></span>无营业额
-  <span class="sw" style="background:#cdeee9"></span><span class="sw" style="background:#9dded6"></span><span class="sw" style="background:#5fc6ba"></span><span class="sw" style="background:var(--primary)"></span>越高越好</div>`;
+  var h = '';
 
-  let dayHtml='';
-  if(calState.selDay){
-    const dayList=allSales.filter(x=>x.date===calState.selDay);
-    let dq=0,dm=0;dayList.forEach(x=>{dq+=x.qty;dm+=x.money;});
-    dayHtml=`<div class="card"><div class="card-h"><span>📅 ${calState.selDay} 明细</span></div>
-    <div class="meta" style="margin-bottom:8px">共卖 ${dq} 件 · 营业额 <b>${money(dm)}</b></div>
-    ${dayList.length?dayList.map(x=>`<div class="row" style="margin-bottom:6px"><div style="flex:1"><div class="name">${esc(x.name)}</div><div class="meta">${x.qty} 件${x.note?' · '+esc(x.note):''}</div></div><div style="font-weight:800">${money(x.money)}</div><span class="sale-del" style="margin-left:8px" onclick="delTx('${x.id}')">删除</span></div>`).join(''):'<div class="empty">当天无售出</div>'}</div>`;
+  /* 1. 口径切换 + 4 格结论 */
+  h += '<div class="chipbar" style="padding-top:0">'
+    + ['today','7','month','all'].map(function(k){
+        return '<span class="chip ' + (_perfRange === k ? 'on' : '') + '" onclick="setPerfRange(\'' + k + '\')">' + rangeLabel[k] + '</span>';
+      }).join('')
+    + '</div>';
+  h += '<div class="v3-sum">'
+    + '<div class="c"><div class="n">' + st.qty + '</div><div class="l">卖出(件)</div></div>'
+    + '<div class="c"><div class="n">' + money(st.rev) + '</div><div class="l">营业额</div></div>'
+    + '<div class="c"><div class="n" style="color:var(--primary-d)">' + money(st.profit) + '</div><div class="l">赚了</div></div>'
+    + '<div class="c"><div class="n">' + (st.orders ? money(st.aov) : '—') + '</div><div class="l">平均一单</div></div>'
+    + '</div>';
+  h += '<div class="v3-line"><span>' + rangeLabel[_perfRange] + '共 <b>' + st.orders + '</b> 单' + (st.qty ? ' · 平均每单 ' + (st.qty/st.orders).toFixed(1) + ' 件' : '') + '</span></div>';
+
+  /* 2. 近 14 天趋势 */
+  var l14 = v3RevByDay(db, 14);
+  h += '<div class="v3-sec"><span class="t">最近 14 天</span><span class="a" onclick="v3ToggleCal()">日历 ' + (_perfCal ? '▾' : '▸') + '</span></div>';
+  h += '<div class="card" style="padding:12px 10px">' + v3SparkHTML(db) + '</div>';
+
+  /* 3. 日历（折叠） */
+  if(_perfCal){
+    var y = calState.y, mth = calState.m, prefix = y + '-' + z(mth+1) + '-';
+    var revByDay = {};
+    db.tx.forEach(function(x){
+      if(x.type === 'sale' && x.date.indexOf(prefix) === 0){
+        var d = parseInt(x.date.slice(8,10), 10);
+        var p = v3Product(x.productId);
+        revByDay[d] = (revByDay[d] || 0) + (x.amount != null ? x.amount : ((p ? p.price : 0) * x.qty));
+      }
+    });
+    var firstWd = new Date(y, mth, 1).getDay(), daysInMonth = new Date(y, mth+1, 0).getDate();
+    var total = 0, activeDays = 0, best = 0, d2;
+    for(d2 = 1; d2 <= daysInMonth; d2++){
+      var rv = Math.round(revByDay[d2] || 0);
+      total += rv; if(rv > 0) activeDays++; if(rv > best) best = rv;
+    }
+    var cells = [], i2;
+    for(i2 = 0; i2 < firstWd; i2++) cells.push({day:'', blank:true});
+    for(d2 = 1; d2 <= daysInMonth; d2++){
+      var iso = prefix + z(d2), r2 = Math.round(revByDay[d2] || 0);
+      var lv = 0;
+      if(r2 > 0) lv = best > 0 ? Math.min(4, Math.ceil(r2/best*4)) : 1;
+      cells.push({day:d2, iso:iso, rev:r2, lv:lv, today:iso === tod, sel:iso === calState.selDay});
+    }
+    while(cells.length % 7 !== 0) cells.push({day:'', blank:true});
+    var wd = ['日','一','二','三','四','五','六'];
+    var calHtml = '<div class="cal-head"><button onclick="prevMonth()">‹ 上月</button><div class="m">' + y + '年' + (mth+1) + '月</div><button onclick="nextMonth()">下月 ›</button></div>'
+      + '<div class="cal-grid">' + wd.map(function(w){ return '<div class="wd">' + w + '</div>'; }).join('') + '</div>';
+    cells.forEach(function(c){
+      if(c.blank) calHtml += '<div class="cal-cell blank"></div>';
+      else calHtml += '<div class="cal-cell lv' + c.lv + (c.today ? ' today' : '') + (c.sel ? ' sel' : '') + '" onclick="tapDay(\'' + c.iso + '\')"><span class="d">' + c.day + '</span><span class="r">' + (c.rev > 0 ? '¥' + c.rev : '·') + '</span></div>';
+    });
+    calHtml += '</div><div class="legend"><span class="sw" style="background:#f6f2ea"></span>无营业额'
+      + '<span class="sw" style="background:#cdeee9"></span><span class="sw" style="background:#9dded6"></span>'
+      + '<span class="sw" style="background:#5fc6ba"></span><span class="sw" style="background:var(--primary)"></span>越高越好</div>';
+    h += '<div class="card">' + calHtml
+      + '<div class="meta" style="margin-top:8px">本月 <b>' + money(total) + '</b> · 营业 ' + activeDays + ' 天 · 最高单日 ' + money(best) + '</div></div>';
+
+    if(calState.selDay){
+      var dayList = allSales.filter(function(x){ return x.date === calState.selDay; });
+      var dq = 0, dm = 0;
+      dayList.forEach(function(x){ dq += x.qty; dm += x.money; });
+      h += '<div class="card"><div class="card-h"><span>📅 ' + calState.selDay + ' 明细</span>'
+        + '<span class="a" style="font-size:12px;color:var(--primary-d);cursor:pointer" onclick="v3CloseDay()">收起</span></div>'
+        + '<div class="meta" style="margin-bottom:8px">共卖 ' + dq + ' 件 · 营业额 <b>' + money(dm) + '</b></div>'
+        + (dayList.length ? dayList.map(function(x){
+            return '<div class="v3-row" style="margin-bottom:6px">'
+              + '<div class="v3-bd"><div class="v3-t">' + esc(x.name) + '</div>'
+              + '<div class="v3-s">' + x.qty + ' 件' + (x.note ? ' · ' + esc(x.note) : '') + '</div></div>'
+              + '<div class="v3-v"><div class="v3-vn" style="font-size:13px">' + money(x.money) + '</div></div>'
+              + '<span class="sale-del" style="flex:0 0 auto" onclick="delTx(\'' + x.id + '\')">删除</span>'
+              + '</div>';
+          }).join('') : '<div class="empty">当天无售出</div>')
+        + '</div>';
+    }
   }
 
-  /* 对账卡片 */
-  const ok=gapQty===0&&gapMoney===0;
-  const chk=`
-  <div class="card">
-    <div class="card-h"><span>🧮 对账</span><span class="${ok?'chk-ok':'chk-warn'}">${ok?'✅ 一致':'⚠ 有差异'}</span></div>
-    <div class="row" style="margin-bottom:6px"><div style="flex:1"><div class="name" style="font-size:13px">排行榜合计（现存商品）</div><div class="meta">累计口径</div></div><div style="font-weight:800;text-align:right">${rankQty} 件<br>${money(rankMoney)}</div></div>
-    <div class="row" style="margin-bottom:6px"><div style="flex:1"><div class="name" style="font-size:13px">售出记录合计（全部流水）</div><div class="meta">含已删除商品</div></div><div style="font-weight:800;text-align:right">${sumQty} 件<br>${money(sumMoney)}</div></div>
-    ${goneQty?`<div class="row" style="margin-bottom:6px"><div style="flex:1"><div class="name" style="font-size:13px">其中：已删除商品的旧流水</div><div class="meta">这些商品已不在商品页，所以只出现在记录里</div></div><div style="font-weight:800;text-align:right">${goneQty} 件<br>${money(goneMoney)}</div></div>`:''}
-    <div class="row" style="margin-bottom:6px;${stockBadList.length?'border-color:var(--error)':''}"><div style="flex:1"><div class="name" style="font-size:13px">库存对账（账面 vs 按流水推算）</div><div class="meta">期初 + 进货 − 卖出 + 调整 必须 = 账面库存</div></div><div style="font-weight:800;text-align:right">${stockBadList.length?('<span class="stk-bad">⚠ '+stockBadList.length+' 项异常</span>'):'✅ 全部一致'}<br><span style="font-size:11px;color:var(--sec)">账面 ${bookTotal} / 推算 ${histTotal}</span></div></div>
-    ${stockBadList.length?'<button class="btn btn-danger btn-xs" style="margin-top:8px" onclick="openStocktake()">去盘点校正</button>':''}
-`;
+  /* 4. 排行 */
+  var top = active.slice(0, _perfTop);
+  h += '<div class="v3-sec"><span class="t">卖得最好 <b>' + active.length + '</b> 个</span>'
+    + (active.length > _perfTop ? '<span class="a" onclick="v3TopMore()">看全部 ›</span>' : '') + '</div>';
+  h += '<div class="card">' + (active.length ? top.map(function(r, i){
+      return '<div class="rank-row">'
+        + '<div class="rank-no">' + (i+1) + '</div>'
+        + '<div class="thumb" style="width:38px;height:38px;flex:0 0 38px" onclick="preview(\'' + r.p.image + '\')">' + (r.p.image ? '<img src="' + r.p.image + '">' : '🧸') + '</div>'
+        + '<div class="nm"><div class="name" style="font-size:13px">' + esc(r.p.name) + (r.p.stock <= 0 ? ' <span class="tag t-out">缺货</span>' : '') + '</div>'
+        + '<div class="bar"><i style="width:' + Math.max(4, Math.round(r.at.rev/maxRev*100)) + '%"></i></div></div>'
+        + '<div class="v">' + r.at.qty + '件<br>' + money(r.at.rev) + '</div>'
+        + '</div>';
+    }).join('') : '<div class="empty">还没有卖出记录</div>') + '</div>';
 
-  let h=`
-  <div class="stat-grid">
-    <div class="stat" style="background:var(--primary)"><div class="n">${t.qty}</div><div class="l">今日卖出(件)</div></div>
-    <div class="stat" style="background:var(--orange)"><div class="n">${money(t.rev)}</div><div class="l">今日营业额</div></div>
-    <div class="stat" style="background:var(--purple)"><div class="n">${m.qty}</div><div class="l">本月卖出(件)</div></div>
-    <div class="stat" style="background:var(--pink)"><div class="n">${money(m.rev)}</div><div class="l">本月营业额</div></div>
-    <div class="stat" style="background:var(--green)"><div class="n">${money(t.profit)}</div><div class="l">今日利润</div></div>
-    <div class="stat" style="background:var(--teal)"><div class="n">${money(m.profit)}</div><div class="l">本月利润</div></div>
-  </div>
-  <div class="section-title">📅 营业额日历</div>
-  <div class="card">
-    ${calHtml}
-    <div class="meta" style="margin-top:8px">本月营业额 <b>${money(total)}</b> · 营业 ${activeDays} 天 · 最高单日 ${money(best)}（点格子看当天明细）</div>
-  </div>
-  ${dayHtml}
-  <div class="section-title">🏆 销售排行（累计 · 全部时间）</div>
-  <div class="card">${active.length?active.map((r,i)=>`
-    <div class="rank-row">
-      <div class="rank-no">${i+1}</div>
-      <div class="thumb" style="width:40px;height:40px;flex:0 0 40px" onclick="preview('${r.p.image}')">${r.p.image?`<img src="${r.p.image}">`:'🧸'}</div>
-      <div class="nm"><div class="name" style="font-size:13px">${esc(r.p.name)} ${r.a.slow?'<span class="tag t-slow">滞销</span>':''}</div><div class="bar"><i style="width:${Math.max(4,Math.round(r.at.rev/maxRev*100))}%"></i></div></div>
-      <div class="v">${r.at.qty}件<br>${money(r.at.rev)}</div>
-    </div>`).join(''):'<div class="empty">暂无销售数据</div>'}
-  </div>
-  ${chk}
-  <div class="section-title">🧾 流水记录（卖出 / 进货 / 库存调整）</div>
-  <div class="filter-card">
-    <div class="chipbar" style="padding-top:0">
-      ${['all','today','7','month'].map(k=>`<span class="chip ${recRange===k?'on':''}" onclick="setRecRange('${k}')">${rangeLabel[k]}</span>`).join('')}
-    </div>
-    <label class="label">按类型看（进货流水用来核对库存，别只看卖出）</label>
-    <div class="chipbar" style="padding-top:0;padding-bottom:8px">
-      ${['sale','purchase','adjust','all'].map(k=>`<span class="chip ${recType===k?'on':''}" onclick="setRecType('${k}')">${typeLabel[k]} ${typeCount[k]||0}</span>`).join('')}
-    </div>
-    <div class="meta" style="margin:0 0 10px">筛出 <b>${shown.length}</b> 条 · 卖出 <b>${rangeQty}</b> 件 / <b>${money(rangeMoney)}</b>${rangeIn?(' · 进货 <b>'+rangeIn+'</b> 件'):''}${rangeAdj?(' · 调整 <b>'+(rangeAdj>0?'+':'')+rangeAdj+'</b>'):''}</div>
-  </div>
-  <div class="card" style="padding:0;overflow:hidden">
-    <table class="tbl"><thead><tr><th>类型</th><th>商品</th><th>库存变动</th><th>金额</th><th>日期</th><th>操作</th></tr></thead><tbody>
-    ${view.length?view.map(s=>`<tr class="${s.gone?'gone':''}"><td><span class="tag ${s.type==='sale'?'t-out':(s.type==='purchase'?'t-ok':'t-cat')}">${s.type==='sale'?'卖':(s.type==='purchase'?'进':'调')}</span></td><td>${esc(s.name)}${s.gone?' <span class="tag t-slow">已删除</span>':''}</td><td class="${s.delta<0?'move-minus':'move-plus'}">${s.delta>0?'+':''}${s.delta}</td><td>${s.type==='adjust'?'—':money(s.money)}</td><td>${s.date.slice(5)}</td><td><span class="sale-del" onclick="delTx('${s.id}')">删除</span></td></tr>`).join(''):'<tr><td colspan="6" class="empty">暂无记录</td></tr>'}
-    ${view.length?`<tr class="sum-row"><td>合计</td><td colspan="2">卖出 ${rangeQty} 件 · 营业额 ${money(rangeMoney)}</td><td colspan="3">${rangeIn?('进货 '+rangeIn+' 件'):''}${rangeAdj?(' 调整 '+(rangeAdj>0?'+':'')+rangeAdj):''}</td></tr>`:''}
-    </tbody></table>
-  </div>
-  ${shown.length>view.length?`<button class="btn btn-ghost" style="margin-top:-4px" onclick="toggleSales()">展开全部（${shown.length} 条）</button>`:(salesExpanded&&shown.length>salesLimit?'<button class="btn btn-ghost" style="margin-top:-4px" onclick="toggleSales()">收起</button>':'')}
-`;
-  document.getElementById('page').innerHTML=h;
+  /* 5. 对账（折叠，异常自动展开） */
+  var ok = (gapQty === 0 && gapMoney === 0);
+  var chkOpen = _perfChk || !ok || stockBadList.length > 0;
+  h += '<div class="v3-sec"><span class="t" onclick="v3ToggleChk()">对账 · ' + (ok && !stockBadList.length ? '✅ 一致' : '⚠ 有差异') + (chkOpen ? ' ▾' : ' ▸') + '</span></div>';
+  if(chkOpen){
+    h += '<div class="card">'
+      + '<div class="row" style="margin-bottom:6px"><div style="flex:1"><div class="name" style="font-size:13px">排行榜合计</div><div class="meta">现存商品 · 全部时间</div></div><div style="font-weight:800;text-align:right">' + rankQty + ' 件<br>' + money(rankMoney) + '</div></div>'
+      + '<div class="row" style="margin-bottom:6px"><div style="flex:1"><div class="name" style="font-size:13px">流水合计</div><div class="meta">含已删除商品</div></div><div style="font-weight:800;text-align:right">' + sumQty + ' 件<br>' + money(sumMoney) + '</div></div>'
+      + (goneQty ? '<div class="row" style="margin-bottom:6px"><div style="flex:1"><div class="name" style="font-size:13px">其中已删除商品</div><div class="meta">商品页看不到，但流水还在</div></div><div style="font-weight:800;text-align:right">' + goneQty + ' 件<br>' + money(goneMoney) + '</div></div>' : '')
+      + '<div class="row" style="margin-bottom:6px;' + (stockBadList.length ? 'border-color:var(--error)' : '') + '"><div style="flex:1"><div class="name" style="font-size:13px">库存自证</div><div class="meta">期初 + 进货 − 卖出 + 调整 = 账面</div></div><div style="font-weight:800;text-align:right">'
+      + (stockBadList.length ? '<span class="stk-bad">⚠ ' + stockBadList.length + ' 项异常</span>' : '✅ 全部一致')
+      + '<br><span style="font-size:11px;color:var(--sec)">账面 ' + bookTotal + ' / 推算 ' + histTotal + '</span></div></div>'
+      + (stockBadList.length ? '<button class="btn btn-danger btn-xs" style="margin-top:8px" onclick="openStocktake()">去盘点校正</button>' : '')
+      + '</div>';
+  }
+
+  /* 6. 流水记录 */
+  h += '<div class="v3-sec"><span class="t">流水记录</span><span class="a">' + shown.length + ' 条</span></div>';
+  h += '<div class="filter-card" style="padding:10px 12px">'
+    + '<div class="chipbar" style="padding:0 0 6px">'
+    + ['all','today','7','month'].map(function(k){
+        return '<span class="chip ' + (recRange === k ? 'on' : '') + '" onclick="setRecRange(\'' + k + '\')">' + recRangeLabel[k] + '</span>';
+      }).join('')
+    + '</div>'
+    + '<div class="chipbar" style="padding:0 0 4px">'
+    + ['sale','purchase','adjust','all'].map(function(k){
+        return '<span class="chip ' + (recType === k ? 'on' : '') + '" onclick="setRecType(\'' + k + '\')">' + typeLabel[k] + ' ' + (typeCount[k] || 0) + '</span>';
+      }).join('')
+    + '</div>'
+    + '<div class="meta" style="margin:0">卖出 <b>' + rQty + '</b> 件 / <b>' + money(rMoney) + '</b>'
+    + (rIn ? ' · 进货 <b>' + rIn + '</b> 件' : '') + (rAdj ? ' · 调整 <b>' + (rAdj > 0 ? '+' : '') + rAdj + '</b>' : '') + '</div>'
+    + '</div>';
+  h += '<div class="card" style="padding:0;overflow:hidden">'
+    + '<table class="tbl"><thead><tr><th>类型</th><th>商品</th><th>变动</th><th>金额</th><th>日期</th><th></th></tr></thead><tbody>'
+    + (view.length ? view.map(function(s){
+        return '<tr class="' + (s.gone ? 'gone' : '') + '"><td><span class="tt ' + (s.type === 'sale' ? 'tt-sale' : (s.type === 'purchase' ? 'tt-in' : 'tt-adj')) + '">' + (s.type === 'sale' ? '卖' : (s.type === 'purchase' ? '进' : '调')) + '</span></td>'
+          + '<td>' + esc(s.name) + (s.gone ? ' <span class="tag t-slow">已删</span>' : '') + '</td>'
+          + '<td class="' + (s.delta < 0 ? 'move-minus' : 'move-plus') + '">' + (s.delta > 0 ? '+' : '') + s.delta + '</td>'
+          + '<td>' + (s.type === 'adjust' ? '—' : money(s.money)) + '</td>'
+          + '<td>' + s.date.slice(5) + '</td>'
+          + '<td><span class="sale-del" onclick="delTx(\'' + s.id + '\')">✕</span></td></tr>';
+      }).join('') : '<tr><td colspan="6" class="empty">暂无记录</td></tr>')
+    + '</tbody></table></div>';
+  if(shown.length > view.length){
+    h += '<button class="btn btn-ghost" style="margin-top:-4px" onclick="toggleSales()">展开全部（' + shown.length + ' 条）</button>';
+  } else if(salesExpanded && shown.length > salesLimit){
+    h += '<button class="btn btn-ghost" style="margin-top:-4px" onclick="toggleSales()">收起</button>';
+  }
+
+  document.getElementById('page').innerHTML = h;
 }
-function setRecRange(k){recRange=k;renderPerformance();}
-function setRecType(k){recType=k||'sale';renderPerformance();}
+function setPerfRange(k){ _perfRange = k || 'today'; renderPerformance(); }
+function setRecRange(k){ recRange = k; renderPerformance(); }
+function setRecType(k){ recType = k || 'sale'; renderPerformance(); }
+function v3ToggleCal(){
+  _perfCal = !_perfCal;
+  if(!_perfCal) calState.selDay = '';
+  renderPerformance();
+}
+function v3CloseDay(){ calState.selDay = ''; renderPerformance(); }
+function v3ToggleChk(){ _perfChk = !_perfChk; renderPerformance(); }
+function v3TopMore(){ _perfTop = (_perfTop >= 999 ? 10 : 999); renderPerformance(); }
 
 /* ============================================================
    库存盘点：拿实物数对账面数，差额自动记成一笔「库存调整」
@@ -1083,7 +1591,7 @@ function renderStocktake(){
   const book=db.products.reduce((s,p)=>s+Number(p.stock||0),0);
   const hist=db.products.reduce((s,p)=>s+stockFromHistory(p,db),0);
   el.innerHTML=`
-  <div class="sheet-h"><button class="x" title="返回" onclick="closeSheet()">←</button>🧮 库存盘点<button class="x" onclick="closeSheet()">×</button></div>
+  <div class="sheet-h"><button class="x" title="返回" onclick="closeSheet()">←</button>库存盘点<button class="x" onclick="closeSheet()">×</button></div>
   <div class="stat-grid" style="margin-top:10px">
     <div class="stat" style="background:var(--primary)"><div class="n">${book}</div><div class="l">账面库存合计</div></div>
     <div class="stat" style="background:${bad.length?'var(--error)':'var(--success)'}"><div class="n">${hist}</div><div class="l">按流水推算合计</div></div>
@@ -1157,47 +1665,111 @@ function acceptAllBaseline(){
   _sheetDirty=true;
 }
 
+/* ============ 补货页：采购决策（2026-11 重构） ============ */
 function renderRestock(){
-  const db=DB;const arr=db.products.map(p=>({p,a:analytics(p,db)}));
-  const needList=arr.filter(x=>x.a.need>0).sort((x,y)=>y.a.avgDaily-x.a.avgDaily)
-    .map(x=>({id:x.p.id,name:x.p.name,image:x.p.image,stock:x.p.stock,avg:x.a.avgDaily.toFixed(1),need:x.a.need,cost:x.p.cost,price:x.p.price}));
-  const slowList=arr.filter(x=>x.a.slow&&x.p.stock>0).sort((x,y)=>idleSortKey(y.a.idleDays)-idleSortKey(x.a.idleDays))
-    .map(x=>({id:x.p.id,name:x.p.name,total:x.a.totalSold,stock:x.p.stock,cover:coverText(x.p.stock,x.a.coverDays),idle:x.a.idleDays,never:x.a.never}));
-  const needQty=needList.reduce((s,x)=>s+x.need,0);
-  const cost=Math.round(needList.reduce((s,x)=>s+x.need*x.cost,0));
-  const income=Math.round(needList.reduce((s,x)=>s+x.need*x.price,0));
-  let h=`
-  <div class="stat-grid">
-    <div class="stat" style="background:var(--primary)"><div class="n">${needQty}</div><div class="l">需补货总数</div></div>
-    <div class="stat" style="background:var(--orange)"><div class="n">${money(cost)}</div><div class="l">预计进货成本</div></div>
-    <div class="stat" style="background:var(--pink)"><div class="n">${money(income)}</div><div class="l">预计可收回</div></div>
-    <div class="stat" style="background:var(--blue)"><div class="n">${slowList.length}</div><div class="l">滞销别进</div></div>
-  </div>
-  <div class="section-title">📥 建议进货清单</div>
-  <div class="card" style="padding:0;overflow:hidden">${needList.length?`
-    <table class="tbl"><thead><tr><th>商品</th><th>库存</th><th>日均</th><th>建议进</th><th>补货</th></tr></thead><tbody>
-    ${needList.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.stock}</td><td>${x.avg}</td><td><b style="color:var(--primary-d)">${x.need}</b></td><td><button class="btn btn-primary btn-xs" onclick="openPick('purchase','${x.id}','补货')">记</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">暂时不用补货，库存充足 👍</div>'}</div>
-  <div class="section-title">🐌 滞销别进清单（${slowList.length} 个 · 按最久没卖排）</div>
-  <div class="card">${slowList.length?slowList.map(x=>`<div style="padding:6px 0"><div class="name" style="font-size:14px">${esc(x.name)} <span class="tag t-slow">${x.never?'从未卖出':'滞销'}</span></div><div class="meta">${idleText(x.idle)} · 现存 ${x.stock} 件 · 近${db.settings.periodDays}天卖 ${x.total} 件</div></div>`).join(''):'<div class="empty">没有滞销商品，棒！</div>'}</div>`;
-  document.getElementById('page').innerHTML=h;
+  var db = DB, pd = db.settings.periodDays;
+  var arr = db.products.map(function(p){ return {p:p, a:analytics(p, db)}; });
+  var needList = arr.filter(function(x){ return x.a.need > 0; })
+    .sort(function(x, y){ return y.a.avgDaily - x.a.avgDaily; });
+  var slowAll = arr.filter(function(x){ return x.a.slow && x.p.stock > 0; })
+    .sort(function(x, y){ return idleSortKey(y.a.idleDays) - idleSortKey(x.a.idleDays); });
+  var slowNever = slowAll.filter(function(x){ return x.a.never; });
+  var slowOld = slowAll.filter(function(x){ return !x.a.never; });
+
+  var needQty = 0, cost = 0, income = 0;
+  needList.forEach(function(x){ needQty += x.a.need; cost += x.a.need * Number(x.p.cost||0); income += x.a.need * Number(x.p.price||0); });
+
+  var h = '';
+
+  /* 一句结论 */
+  if(needList.length){
+    h += '<div class="v3-hero">'
+      + '<div class="h1">这次要补 <b>' + needQty + '</b> 件，' + needList.length + ' 个品种</div>'
+      + '<div class="h2">花 <b>' + money(Math.round(cost)) + '</b> · 卖完收 <b>' + money(Math.round(income)) + '</b> · 赚 <b>' + money(Math.round(income - cost)) + '</b></div>'
+      + '</div>';
+  } else {
+    h += '<div class="v3-hero" style="background:linear-gradient(135deg,var(--success),#3f8f2c)">'
+      + '<div class="h1">暂时不用补货</div>'
+      + '</div>';
+  }
+
+  /* 进货清单 */
+  h += '<div class="v3-sec"><span class="t">建议进货 <b>' + needList.length + '</b> 个</span>'
+    + (needList.length ? '<span class="a" onclick="openPick(\'purchase\',\'\',\'补货\')">整单记一笔 ›</span>' : '') + '</div>';
+  if(needList.length){
+    h += needList.map(function(x){
+      var p = x.p;
+      var cover = coverText(p.stock, x.a.coverDays);
+      return '<div class="v3-row">'
+        + '<div class="v3-th" onclick="preview(\'' + p.image + '\')">' + thumbHTML(p) + '</div>'
+        + '<div class="v3-bd"><div class="v3-t">' + esc(p.name) + '</div>'
+        + '<div class="v3-s">' + v3StockLine(p, x.a.totalSold, pd) + (p.stock > 0 ? ' · 还能卖 ' + cover + ' 天' : '') + '</div></div>'
+        + '<div class="v3-v"><div class="v3-vn" style="color:var(--primary-d)">' + x.a.need + '</div><div class="v3-vl">件要补</div></div>'
+        + '<button class="v3-mini g" onclick="openPick(\'purchase\',\'' + p.id + '\',\'补货\')">记账</button>'
+        + '</div>';
+    }).join('');
+  } else {
+    h += '<div class="empty">没有要补的</div>';
+  }
+
+  /* 滞销：分两组，默认只展开「一件没卖过」 */
+  h += '<div class="v3-sec"><span class="t" onclick="slowToggle(\'a\')">一件没卖过 <b>' + slowNever.length + '</b> 个 ' + (_slowA ? '▾' : '▸') + '</span></div>';
+  if(_slowA){
+    if(slowNever.length){
+      h += slowNever.map(function(x){
+        var p = x.p;
+        return '<div class="v3-row">'
+          + '<div class="v3-th" onclick="preview(\'' + p.image + '\')">' + thumbHTML(p) + '</div>'
+          + '<div class="v3-bd"><div class="v3-t">' + esc(p.name) + '</div>'
+          + '<div class="v3-s">现存 ' + p.stock + ' 件 · 压 ' + money(Math.round(Number(p.stock||0) * Number(p.cost||0))) + '</div></div>'
+          + '<button class="v3-mini o" onclick="openEdit(\'' + p.id + '\')">改价</button>'
+          + '</div>';
+      }).join('');
+    } else {
+      h += '<div class="empty">每个商品都卖出去过</div>';
+    }
+  }
+
+  h += '<div class="v3-sec"><span class="t" onclick="slowToggle(\'b\')">卖过但很久没卖 <b>' + slowOld.length + '</b> 个 ' + (_slowB ? '▾' : '▸') + '</span></div>';
+  if(_slowB){
+    if(slowOld.length){
+      h += slowOld.map(function(x){
+        var p = x.p;
+        return '<div class="v3-row">'
+          + '<div class="v3-th" onclick="preview(\'' + p.image + '\')">' + thumbHTML(p) + '</div>'
+          + '<div class="v3-bd"><div class="v3-t">' + esc(p.name) + '</div>'
+          + '<div class="v3-s">' + idleText(x.a.idleDays) + ' · 现存 ' + p.stock + ' 件 · 压 ' + money(Math.round(Number(p.stock||0) * Number(p.cost||0))) + '</div></div>'
+          + '<div class="v3-v"><div class="v3-vn">' + x.a.idleDays + '</div><div class="v3-vl">天没卖</div></div>'
+          + '</div>';
+      }).join('');
+    } else {
+      h += '<div class="empty">没有这种情况</div>';
+    }
+  }
+
+  document.getElementById('page').innerHTML = h;
+}
+function slowToggle(k){
+  if(k === 'a') _slowA = !_slowA; else _slowB = !_slowB;
+  renderRestock();
 }
 
 function renderSettings(){
   const db=DB;
   let h=`
   <div class="card">
-    <div class="card-h">⚙️ 统计参数</div>
-    <label class="label">补货周期（天）：按日均销量推算未来要备多少</label>
+    <div class="card-h">统计参数</div>
+    <label class="label">补货周期（天）</label>
     <input class="input" id="restockDays" type="number" value="${db.settings.restockDays}">
-    <label class="label">统计周期（天）：用于计算日均销量</label>
+    <label class="label">统计周期（天）</label>
     <input class="input" id="periodDays" type="number" value="${db.settings.periodDays}">
-    <label class="label">默认预警线：新增商品时自动填入，库存低于它就提示补货</label>
+    <label class="label">默认预警线</label>
     <input class="input" id="defaultSafety" type="number" value="${db.settings.defaultSafety!=null?db.settings.defaultSafety:10}" placeholder="例如 10">
     <button class="btn btn-primary" style="margin-top:12px" onclick="saveSettings()">保存参数</button>
   </div>
   <div class="card">
-    <div class="card-h">🏷 分类模板</div>
-    <div class="meta" style="margin-bottom:10px">新增/编辑商品时直接选，不用手打。点 × 可删除（已用该分类的商品不受影响）。</div>
+    <div class="card-h">分类模板</div>
+    
     <div id="catTplList">${catTemplateListHTML()}</div>
     <div style="display:flex;gap:8px;margin-top:10px">
       <input class="input" id="catTplNew" placeholder="如：自嘲熊">
@@ -1205,7 +1777,7 @@ function renderSettings(){
     </div>
   </div>
   <div class="card">
-    <div class="card-h">🐌 滞销判定</div>
+    <div class="card-h">滞销判定</div>
     <label class="label">上架满多少天算「老商品」（这之前不计入滞销）</label>
     <input class="input" id="slowDays" type="number" value="${db.settings.slowDays!=null?db.settings.slowDays:14}" oninput="updateSlowPreview()">
     <label class="label">判定方式</label>
@@ -1216,31 +1788,30 @@ function renderSettings(){
     <div id="slowIdleBox" style="display:${(db.settings.slowMode||'idle')==='abs'?'none':'block'}">
       <label class="label">多久没卖出算滞销 X 天（默认 21）</label>
       <input class="input" id="slowIdleDays" type="number" min="1" value="${db.settings.slowIdleDays!=null?db.settings.slowIdleDays:21}" oninput="updateSlowPreview()">
-      <div class="meta" style="margin-top:6px">从上架至今一件都没卖出的，无论天数一律算滞销。</div>
+      <label class="label">压货金额达到多少元才算滞销（默认 30）</label>
+      <input class="input" id="slowMinTied" type="number" min="0" value="${db.settings.slowMinTied!=null?db.settings.slowMinTied:30}" oninput="updateSlowPreview()">
+      
     </div>
     <div id="slowAbsBox" style="display:${(db.settings.slowMode||'idle')==='abs'?'block':'none'}">
       <label class="label">日均销量低于多少算滞销（默认 0.2）</label>
       <input class="input" id="slowThreshold" type="number" step="0.1" value="${db.settings.slowThreshold!=null?db.settings.slowThreshold:0.2}" oninput="updateSlowPreview()">
-      <div class="meta" style="margin-top:6px">这个口径受「统计周期」影响很大：周期设得越短，日均越小、被判滞销的越多。</div>
+      
     </div>
     <div class="meta" id="slowPreview" style="margin-top:10px">${slowPreviewText(db)}</div>
     <button class="btn btn-primary" style="margin-top:12px" onclick="saveSettings()">保存判定设置</button>
   </div>
   <div class="card">
-    <div class="card-h">🧮 库存盘点</div>
-    <div class="meta" style="margin-bottom:10px">库存 = <b>期初 + 进货 − 卖出 + 调整</b>。盘点会把「账面库存」和「按流水推算」摆一起比对，你可以填实物数一键校准，差额自动留痕。</div>
-    <button class="btn btn-primary" onclick="openStocktake()">${badStockList(db).length?('🧮 去盘点（有 '+badStockList(db).length+' 个异常）'):'🧮 做一次库存盘点'}</button>
+    <div class="card-h">库存盘点</div>
+    <button class="btn btn-primary" onclick="openStocktake()">${badStockList(db).length?('去盘点（有 '+badStockList(db).length+' 个异常）'):'做一次库存盘点'}</button>
   </div>
   <div class="card">
-    <div class="card-h">🩺 存储健康</div>
-    <div class="meta" style="margin-bottom:10px">每次记账后都会<b>回读校验</b>：确认真正写进存储的库存，和页面上算出来的一致。不一致会立刻在页面顶部挂红条。</div>
+    <div class="card-h">存储健康</div>
     <div class="row" style="margin-bottom:6px"><div style="flex:1"><div class="name" style="font-size:13px">当前状态</div><div class="meta">${_store.ok?'记账可以正常保存':'<b>没有保存成功</b>，请立刻导出备份'}</div></div><div style="font-weight:800">${_store.ok?'<span class="chk-ok">✅ 正常</span>':'<span class="stk-bad">🚨 异常</span>'}</div></div>
     <div class="meta">数据条数：${db.products.length} 个商品 / ${db.tx.length} 笔流水 · 存储版本 #${db.rev||0}</div>
-    <button class="btn btn-ghost btn-xs" style="margin-top:8px" onclick="selfCheck()">🔍 立刻自检一次</button>
+    <button class="btn btn-ghost btn-xs" style="margin-top:8px" onclick="selfCheck()">立刻自检一次</button>
   </div>
   <div class="card">
-    <div class="card-h">💾 数据备份</div>
-    <div class="meta" style="margin-bottom:10px">每天打开页面时会<b>自动存一份当天快照</b>（保留最近 7 天，只含账目不含图片）。万一数据出问题，可以回到某一天。</div>
+    <div class="card-h">数据备份</div>
     <button class="btn btn-green" onclick="exportData()">导出备份（下载 JSON）</button>
     <button class="btn btn-ghost" style="margin-top:8px" onclick="importData()">导入备份（选 JSON 文件）</button>
     <button class="btn btn-ghost" style="margin-top:8px" onclick="toggleBackups()">${showBackups?'收起历史快照':'查看历史快照（'+snapList().length+' 份）'}</button>
@@ -1267,12 +1838,14 @@ function saveSettings(){
   const sd=slowNum('slowDays',14,false);
   const st=slowNum('slowThreshold',0.2,true);
   const si=slowNum('slowIdleDays',21,false);
+  const smt=slowNum('slowMinTied',30,false);
   const smEl=document.getElementById('slowMode');
   const sm=(smEl&&smEl.value==='abs')?'abs':'idle';
   DB.settings.restockDays=rd;DB.settings.periodDays=pd;DB.settings.defaultSafety=isNaN(ds)?10:ds;
   DB.settings.slowDays=sd;
   DB.settings.slowMode=sm;
   DB.settings.slowIdleDays=Math.max(1,si);
+  DB.settings.slowMinTied=Math.max(0,smt);
   DB.settings.slowThreshold=st;
   save();toast('已保存');render();
 }
@@ -1293,6 +1866,7 @@ function updateSlowPreview(){
   const smEl=document.getElementById('slowMode'); if(smEl)trial.slowMode=(smEl.value==='abs')?'abs':'idle';
   const si=gv('slowIdleDays',function(v){return parseInt(v,10);}); if(si!=null&&!isNaN(si))trial.slowIdleDays=si;
   const st=gv('slowThreshold',function(v){return parseFloat(v);}); if(st!=null&&!isNaN(st))trial.slowThreshold=st;
+  const smt=gv('slowMinTied',function(v){return parseInt(v,10);}); if(smt!=null&&!isNaN(smt))trial.slowMinTied=smt;
   el.innerHTML=slowPreviewText({products:DB.products,tx:DB.tx,settings:trial,rev:DB.rev});
 }
 function slowPreviewText(db){
@@ -1308,14 +1882,14 @@ function slowPreviewText(db){
   });
   const how=(s.slowMode||'idle')==='abs'
     ? ('近 '+(s.periodDays||30)+' 天日均销量低于 '+(s.slowThreshold!=null?s.slowThreshold:0.2)+' 件')
-    : ('距上次卖出超过 '+(s.slowIdleDays!=null?s.slowIdleDays:21)+' 天（从未卖出的全算）');
+    : ('距上次卖出超过 '+(s.slowIdleDays!=null?s.slowIdleDays:21)+' 天、且压货金额达 '+(s.slowMinTied!=null?s.slowMinTied:30)+' 元（从未卖出的不看金额，全算）');
   return '按当前设置试算：'+db.products.length+' 个商品里，有库存且上架已满 '+(s.slowDays!=null?s.slowDays:14)+' 天的有 <b>'+eligible+'</b> 个，其中会标为滞销的有 <b>'+slow+'</b> 个'
     +(never?'（含从未卖出过的 '+never+' 个）':'')+'。<br>判定口径：'+how+'。调完记得点下面「保存判定设置」。';
 }
 function catTemplateListHTML(){
   const tpl=DB.settings.catTemplates||[];
   if(!tpl.length) return '<div class="empty" style="padding:10px 0">还没有分类，下面添加或在新增商品时点「＋ 新建分类」</div>';
-  return tpl.map(function(c,i){return '<div class="row" style="margin-bottom:6px"><div style="flex:1" class="name">'+esc(c)+'</div><span class="inline-btn" onclick="renameCatTemplate('+i+')">✏️ 改名</span><span class="sale-del" style="margin-left:10px" onclick="delCatTemplate('+i+')">× 删除</span></div>';}).join('');
+  return tpl.map(function(c,i){return '<div class="row" style="margin-bottom:6px"><div style="flex:1" class="name">'+esc(c)+'</div><span class="inline-btn" onclick="renameCatTemplate('+i+')">改名</span><span class="sale-del" style="margin-left:10px" onclick="delCatTemplate('+i+')">× 删除</span></div>';}).join('');
 }
 /* 分类改名：模板改名，并可选把已用该分类的商品一起改过去 */
 function renameCatTemplate(i){
@@ -1826,8 +2400,326 @@ function openSheet(type,pid,label){openPick(type,pid,label);}
 /* ============ 启动 ============ */
 load();
 snapshotDaily();        // 每天第一次打开自动留一份快照，出问题能退回去
+/* ============================================================
+   2026-11 四页重构
+   看板=今天该做什么 / 商品=密集列表 / 业绩=先看结论 / 补货=采购决策
+   · 所有数字仍由流水实时派生，不改任何统计口径
+   · 不改库存写入路径（一律 pushMove）
+   ============================================================ */
+var _prodKw = '';
+var _prodOpen = '';
+var _perfRange = 'today';
+var _perfCal = false;
+var _perfChk = false;
+var _perfTop = 10;
+var _slowA = true;
+var _slowB = false;
+
+function v3Product(pid){
+  for(var i=0;i<DB.products.length;i++){ if(DB.products[i].id===pid) return DB.products[i]; }
+  return null;
+}
+/* 「最近 N 天卖 X 件」——一件没卖时不要写成「卖 0 件」，读起来像在骂人 */
+function v3SoldText(n, pd){
+  return n > 0 ? ('最近 ' + pd + ' 天卖 ' + n + ' 件') : ('最近 ' + pd + ' 天没卖出');
+}
+/* 库存那一行的说明：缺货时不能说「最近 7 天没卖过」——那是因为没货可卖，会被误读成滞销 */
+function v3StockLine(p, sold, pd){
+  var stk = Number(p.stock || 0);
+  if(stk <= 0){
+    return sold > 0 ? ('已卖光 · 之前一共卖过 ' + sold + ' 件') : '没货了 · 一个都没卖过';
+  }
+  return '剩 ' + stk + ' 件 · ' + v3SoldText(sold, pd);
+}
+/* 任意口径的汇总：件数 / 营业额 / 毛利 / 单数 / 客单价 */
+function v3RangeStat(db, r){
+  var tod = todayISO(), from = '';
+  if(r === '7') from = daysAgoISO(6);
+  var qty = 0, rev = 0, cost = 0, ord = {};
+  db.tx.forEach(function(x){
+    if(x.type !== 'sale') return;
+    if(r === 'today' && x.date !== tod) return;
+    if(r === '7' && x.date < from) return;
+    if(r === 'month' && x.date.slice(0,7) !== tod.slice(0,7)) return;
+    var p = v3Product(x.productId);
+    qty += x.qty;
+    rev += (x.amount != null ? x.amount : (p ? p.price * x.qty : 0));
+    cost += (p ? p.cost * x.qty : 0);
+    ord[x.date + '|' + (x.orderId || x.id)] = 1;
+  });
+  var no = Object.keys(ord).length;
+  return {qty:qty, rev:Math.round(rev), profit:Math.round(rev-cost), orders:no, aov:(no ? rev/no : 0)};
+}
+/* 近 n 天逐日营业额，给柱状图用 */
+function v3RevByDay(db, n){
+  var out = [], i, d, iso;
+  for(i = n-1; i >= 0; i--){
+    d = new Date(); d.setDate(d.getDate() - i);
+    iso = d.getFullYear() + '-' + z(d.getMonth()+1) + '-' + z(d.getDate());
+    out.push({iso:iso, rev:0, wd:d.getDay()});
+  }
+  var idx = {};
+  for(i = 0; i < out.length; i++) idx[out[i].iso] = i;
+  db.tx.forEach(function(x){
+    if(x.type !== 'sale') return;
+    var k = idx[x.date];
+    if(k === undefined) return;
+    var p = v3Product(x.productId);
+    out[k].rev += (x.amount != null ? x.amount : (p ? p.price * x.qty : 0));
+  });
+  for(i = 0; i < out.length; i++) out[i].rev = Math.round(out[i].rev);
+  return out;
+}
+function v3SparkHTML(db){
+  var days = v3RevByDay(db, 14), max = 1, bestI = -1, i, sum = 0;
+  for(i = 0; i < days.length; i++){ if(days[i].rev > max) max = days[i].rev; sum += days[i].rev; }
+  if(sum === 0){
+    return '<div class="v3-spark-empty">最近 14 天没有卖出记录</div>';
+  }
+  for(i = 0; i < days.length; i++) if(days[i].rev === max && days[i].rev > 0) bestI = i;
+  var h = '<div class="v3-spark">';
+  for(i = 0; i < days.length; i++){
+    var d = days[i];
+    var pct = d.rev > 0 ? Math.max(8, Math.round(d.rev/max*100)) : 0;
+    var cls = 'v3-sp' + (d.rev > 0 ? ' has' : '') + (i === bestI ? ' best' : '');
+    h += '<div class="' + cls + '" onclick="v3TapDay(\'' + d.iso + '\')">'
+      + (i === bestI ? '<u>' + money(d.rev) + '</u>' : '')
+      + '<i style="height:' + pct + '%"></i></div>';
+  }
+  h += '</div><div class="v3-sp-x">';
+  for(i = 0; i < days.length; i++){
+    var show = (i === 0 || i === 6 || i === 13);
+    h += '<span>' + (show ? days[i].iso.slice(8,10) : '') + '</span>';
+  }
+  h += '</div>';
+  return h;
+}
+function v3TapDay(iso){
+  if(!iso) return;
+  calState.y = parseInt(iso.slice(0,4), 10);
+  calState.m = parseInt(iso.slice(5,7), 10) - 1;
+  calState.selDay = iso;
+  _perfCal = true;
+  renderPerformance();
+  toast(iso + ' 明细已展开');
+}
+/* 今日按商品聚合，取前 n 名 */
+function v3TodayTop(db, n){
+  var tod = todayISO(), map = {};
+  db.tx.forEach(function(x){
+    if(x.type !== 'sale' || x.date !== tod) return;
+    var p = v3Product(x.productId);
+    if(!p) return;
+    var o = map[p.id] || (map[p.id] = {p:p, qty:0, rev:0});
+    o.qty += x.qty;
+    o.rev += (x.amount != null ? x.amount : p.price * x.qty);
+  });
+  return Object.keys(map).map(function(k){ return map[k]; })
+    .sort(function(a,b){ return b.qty - a.qty || b.rev - a.rev; }).slice(0, n);
+}
+
+/* ============================================================
+   快卖首页：点一下商品 = 卖出 1 件 · 按标价 · 记在今天
+   · 仍然只走 pushMove：流水与库存仍是同一次原子动作，恒等式不破
+   · 点完不整页重绘：只更新那一格 + 今日 + 本单，滚动位置不动
+   ============================================================ */
+var _cart = null;
+var _noImgSync = false;
+var _quickKw = '';
+var _quickCat = '__all__';
+var _quickCatNames = ['__all__'];
+var QUICK_IDLE_MS = 9 * 60 * 1000;
+
+function cartEnsure(){
+  var now = Date.now();
+  if(_cart && (now - _cart.at) > QUICK_IDLE_MS) _cart = null;
+  if(!_cart) _cart = {id:'o'+uid(), qty:0, amt:0, stack:[], at:now};
+  _cart.at = now;
+  return _cart;
+}
+function quickRows(){
+  var rows = DB.products.map(function(p){ return {p:p, q:(allTime(p,DB).qty||0)}; });
+  rows.sort(function(a,b){
+    var ao = Number(a.p.stock||0) <= 0 ? 1 : 0, bo = Number(b.p.stock||0) <= 0 ? 1 : 0;
+    if(ao !== bo) return ao - bo;
+    return b.q - a.q;
+  });
+  return rows;
+}
+function quickFilterRows(){
+  var rows = quickRows();
+  if(_quickCat !== '__all__'){
+    rows = rows.filter(function(r){ return ((r.p.cat||'').trim() || '未分类') === _quickCat; });
+  }
+  var kw = String(_quickKw||'').trim().toLowerCase();
+  if(kw){
+    rows = rows.filter(function(r){
+      var nm = String(r.p.name||'').toLowerCase(), ct = String(r.p.cat||'').toLowerCase();
+      return nm.indexOf(kw) >= 0 || ct.indexOf(kw) >= 0;
+    });
+  }
+  return rows;
+}
+function quickTodayText(){
+  var t = todaySales(DB);
+  return '今日 ' + t.qty + ' 件 · ' + money(t.rev);
+}
+function quickChipsHTML(){
+  var cats = productCats(DB), total = DB.products.length;
+  var h = '<span class="chip ' + (_quickCat === '__all__' ? 'on' : '') + '" onclick="quickSetCat(0)">全部 ' + total + '</span>';
+  cats.forEach(function(c, i){
+    h += '<span class="chip ' + (_quickCat === c.c ? 'on' : '') + '" onclick="quickSetCat(' + (i+1) + ')">' + esc(c.c) + ' ' + c.n + '</span>';
+  });
+  return h;
+}
+function quickGridHTML(rows){
+  if(!rows.length){
+    if(!DB.products.length) return '<div class="empty" style="padding:26px 0"><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><button class="btn btn-primary" style="width:210px" onclick="openAdd()">＋ 添加商品</button><button class="btn btn-ghost" style="width:210px" onclick="importData()">导入备份</button></div></div>';
+    return '<div class="empty">没找到「' + esc(_quickKw) + '」<br>'
+      + '<span class="inline-btn" style="margin-top:10px" onclick="quickReset()">清空筛选</span></div>';
+  }
+  var h = '';
+  rows.forEach(function(r){
+    var p = r.p, stk = Number(p.stock||0), out = stk <= 0;
+    var low = (!out && stk <= Number(p.safetyStock||0));
+    h += '<div class="quick-item' + (out ? ' out' : '') + '" data-qi="' + p.id + '" onclick="quickSell(\'' + p.id + '\')">'
+      + '<div class="qi-ph">' + (p.image ? '<img loading="lazy" src="' + p.image + '">' : '🧸') + '</div>'
+      + '<div class="qi-bd"><div class="qi-nm">' + esc(p.name) + '</div>'
+      + '<div class="qi-ft"><span class="qi-price">' + money(p.price) + '</span>'
+      + '<span class="qi-stk' + (low ? ' low' : '') + '">' + (out ? '缺货' : '剩 ' + stk) + '</span></div></div>'
+      + '</div>';
+  });
+  return h;
+}
+function quickBarHTML(){
+  var c = _cart;
+  if(!c || !c.qty){
+    return '<div class="quick-bar"><span class="qb-sum" style="color:var(--sec)">本单 <b>0</b> 件 · <b>' + money(0) + '</b></span></div>';
+  }
+  return '<div class="quick-bar has">'
+    + '<span class="qb-sum">本单 <b>' + c.qty + '</b> 件 · <b>' + money(c.amt) + '</b></span>'
+    + '<button class="qb-btn" onclick="quickUndo()">↩ 撤销上一步</button>'
+    + '<button class="qb-btn qb-done" onclick="quickFinish()">本单结束</button>'
+    + '</div>';
+}
+function renderQuickPage(){
+  var cats = productCats(DB);
+  _quickCatNames = ['__all__'].concat(cats.map(function(c){ return c.c; }));
+  if(_quickCat !== '__all__' && _quickCatNames.indexOf(_quickCat) < 0) _quickCat = '__all__';
+  var rows = quickFilterRows();
+  var h = '<div class="qp">'
+    + '<div class="v3-srow">'
+    + '<div class="qp-search" style="flex:1;margin-bottom:0"><span class="qp-ic">🔍</span>'
+    + '<input id="qSearch" class="qp-input" type="search" autocomplete="off" placeholder="搜名字或分类" value="' + esc(_quickKw) + '" oninput="quickSearch(this.value)"></div>'
+    + '<button class="v3-add" onclick="openPick(\'sale\')" title="完整记账：改数量、讲价、补记日期">＋</button>'
+    + '</div>'
+    + '<div class="qp-meta"><span id="qCount">' + quickCountText(rows) + '</span><span class="qp-today" id="qTodayTxt">' + quickTodayText() + '</span></div>'
+    + '<div class="chipbar" id="qChips">' + quickChipsHTML() + '</div>'
+    + '<div id="qBar">' + quickBarHTML() + '</div>'
+    + '<div class="quick-grid qp-grid" id="qGrid">' + quickGridHTML(rows) + '</div>'
+    + '</div>';
+  document.getElementById('page').innerHTML = h;
+}
+function quickCountText(rows){
+  return '显示 ' + rows.length + ' / ' + DB.products.length + ' 个';
+}
+function quickRefresh(){
+  var rows = quickFilterRows();
+  var g = document.getElementById('qGrid'); if(g) g.innerHTML = quickGridHTML(rows);
+  var c = document.getElementById('qChips'); if(c) c.innerHTML = quickChipsHTML();
+  var n = document.getElementById('qCount'); if(n) n.textContent = quickCountText(rows);
+  var t = document.getElementById('qTodayTxt'); if(t) t.textContent = quickTodayText();
+}
+function quickSearch(v){
+  _quickKw = String(v || '');
+  var inp = document.getElementById('qSearch');
+  if(inp && inp.value !== _quickKw) inp.value = _quickKw;
+  quickRefresh();
+}
+function quickSetCat(i){
+  _quickCat = _quickCatNames[i] || '__all__';
+  quickRefresh();
+}
+function quickReset(){
+  _quickKw = ''; _quickCat = '__all__';
+  var inp = document.getElementById('qSearch'); if(inp) inp.value = '';
+  quickRefresh();
+}
+function quickTick(pid){
+  var p = null;
+  DB.products.forEach(function(x){ if(x.id === pid) p = x; });
+  var cells = document.querySelectorAll('[data-qi="' + pid + '"]');
+  for(var i = 0; i < cells.length; i++){
+    var el = cells[i];
+    var stk = p ? Number(p.stock||0) : 0;
+    var s = el.querySelector('.qi-stk');
+    if(s){
+      s.textContent = stk <= 0 ? '缺货' : '剩 ' + stk;
+      if(stk > 0 && stk <= Number(p.safetyStock||0)) s.classList.add('low');
+      else s.classList.remove('low');
+    }
+    if(stk <= 0) el.classList.add('out'); else el.classList.remove('out');
+    var pop = document.createElement('span');
+    pop.className = 'qi-pop';
+    pop.textContent = '+1';
+    el.appendChild(pop);
+    (function(node){ setTimeout(function(){ if(node && node.parentNode) node.parentNode.removeChild(node); }, 760); })(pop);
+  }
+  var td = document.getElementById('qTodayTxt');
+  if(td) td.textContent = quickTodayText();
+  var bar = document.getElementById('qBar');
+  if(bar) bar.innerHTML = quickBarHTML();
+}
+function quickSell(pid){
+  var p = null;
+  DB.products.forEach(function(x){ if(x.id === pid) p = x; });
+  if(!p){ toast('商品不存在'); return; }
+  if(Number(p.stock||0) <= 0){ toast('「' + p.name + '」没货了，先去补货'); return; }
+  var c = cartEnsure();
+  var price = Number(p.price||0);
+  var t = pushMove(p, 'sale', 1, '快卖', {amount: price, date: todayISO(), orderId: c.id});
+  var drift = stockDrift(p, DB);
+  c.qty += 1; c.amt += price; c.stack.push(t.id);
+  if(c.stack.length > 60) c.stack.shift();
+  _noImgSync = true;
+  save();
+  quickTick(pid);
+  if(drift !== 0) toast('⚠ 库存校验未通过，请到「商品」页盘点');
+}
+function quickUndo(){
+  var c = _cart;
+  if(!c || !c.stack.length){ toast('没有可撤销的记录'); return; }
+  var id = c.stack.pop();
+  var idx = -1;
+  for(var i = DB.tx.length - 1; i >= 0; i--){ if(DB.tx[i].id === id){ idx = i; break; } }
+  if(idx < 0){ toast('这笔记录已经找不到了'); quickTick(''); return; }
+  var tx = DB.tx[idx];
+  var p = null;
+  DB.products.forEach(function(x){ if(x.id === tx.productId) p = x; });
+  if(p) p.stock = Number(p.stock||0) - txDelta(tx);
+  DB.tx.splice(idx, 1);
+  c.qty -= Number(tx.qty||0);
+  c.amt -= Number(tx.amount != null ? tx.amount : (p ? p.price * tx.qty : 0));
+  if(c.qty < 0) c.qty = 0;
+  if(c.amt < 0) c.amt = 0;
+  var drift = p ? stockDrift(p, DB) : 0;
+  _noImgSync = true;
+  save();
+  quickTick(tx.productId);
+  toast(drift === 0 ? ('已撤销「' + (p ? p.name : '该商品') + '」1 件') : '⚠ 已撤销，但库存校验未通过，请盘点');
+}
+function quickFinish(){
+  var c = _cart;
+  if(!c || !c.qty){ toast('本单还没有商品'); return; }
+  var msg = '本单共 ' + c.qty + ' 件 · ' + money(c.amt) + '，已记入今天';
+  _cart = null;
+  toast(msg);
+  var bar = document.getElementById('qBar');
+  if(bar) bar.innerHTML = quickBarHTML();
+}
+
 bindStorageSync();      // 监听其他窗口的改动，防止两边互相覆盖把库存写坏
-document.getElementById('fab').style.display='block';
+document.getElementById('fab').style.display='none';
 renderTabbar();
 try { render(); } catch (err) { showFatal((err && err.stack) || (err && err.message) || err); }
 renderAlertBar();
